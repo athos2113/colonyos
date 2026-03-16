@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ColonyOS — Animals</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --brand:#1a7a5e;--brand-dark:#135c47;--brand-light:#e8f5f1;--brand-mid:#2da882;
+      --sidebar-bg:#0f1f1a;--sidebar-text:#8fb8ad;--sidebar-active-bg:#1a3530;--sidebar-active-text:#4dd4a8;
+      --body-bg:#f5f7f6;--card-bg:#ffffff;--border:#e2e8e5;
+      --text-muted:#7a8f89;--text-main:#1a2e28;
+      --danger:#c94b3a;--danger-bg:#fdf1ef;--warn:#c47d1a;--warn-bg:#fdf5e8;
+      --radius:10px;--radius-lg:14px;
+      --shadow-sm:0 1px 3px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04);
+      --shadow:0 4px 12px rgba(0,0,0,0.07),0 1px 3px rgba(0,0,0,0.05);
+    }
+    *,*::before,*::after{box-sizing:border-box}
+    body{font-family:'DM Sans',sans-serif;background:var(--body-bg);color:var(--text-main);min-height:100vh;display:flex;margin:0;font-size:14px}
+
+    /* sidebar */
+    .sidebar{width:230px;min-height:100vh;background:var(--sidebar-bg);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100;overflow-y:auto}
+    .sidebar-brand{padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:11px;text-decoration:none}
+    .brand-logo{width:34px;height:34px;background:var(--brand);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .brand-logo svg{width:19px;height:19px;fill:white}
+    .brand-name{color:#fff;font-weight:600;font-size:15px;line-height:1.2}
+    .brand-tag{color:var(--sidebar-text);font-size:11px}
+    .sidebar-section{padding:18px 20px 6px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.25);font-weight:500}
+    .nav-link{display:flex;align-items:center;gap:10px;padding:9px 20px;color:var(--sidebar-text);font-size:13.5px;font-weight:400;border-radius:0;transition:all .15s;text-decoration:none;position:relative}
+    .nav-link svg{width:16px;height:16px;opacity:.7;flex-shrink:0}
+    .nav-link:hover{color:#fff;background:rgba(255,255,255,.05)}
+    .nav-link.active{color:var(--sidebar-active-text);background:var(--sidebar-active-bg);font-weight:500}
+    .nav-link.active::before{content:'';position:absolute;left:0;top:4px;bottom:4px;width:3px;background:var(--brand-mid);border-radius:0 3px 3px 0}
+    .nav-link.active svg{opacity:1}
+    .nav-badge{margin-left:auto;background:var(--danger);color:white;font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;font-family:'DM Mono',monospace}
+    .sidebar-footer{margin-top:auto;padding:16px 20px;border-top:1px solid rgba(255,255,255,.06)}
+    .user-avatar{width:30px;height:30px;border-radius:50%;background:var(--brand);color:white;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .user-name{color:#fff;font-size:13px;font-weight:500}
+    .user-role{color:var(--sidebar-text);font-size:11px}
+
+    /* layout */
+    .main-wrapper{margin-left:230px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+    .topbar{background:var(--card-bg);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+    .page-title{font-size:17px;font-weight:600;color:var(--text-main);margin:0}
+    .page-sub{font-size:12px;color:var(--text-muted);margin:1px 0 0}
+    .page-content{padding:24px 28px;flex:1}
+
+    /* buttons */
+    .btn-outline-brand{border:1px solid var(--border);background:white;color:var(--text-main);font-size:13px;font-weight:500;padding:7px 14px;border-radius:var(--radius);cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .15s;font-family:'DM Sans',sans-serif}
+    .btn-outline-brand:hover{background:var(--body-bg)}
+    .btn-brand{border:none;background:var(--brand);color:white;font-size:13px;font-weight:500;padding:7px 15px;border-radius:var(--radius);cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .15s;font-family:'DM Sans',sans-serif}
+    .btn-brand:hover{background:var(--brand-dark)}
+    .btn-brand svg,.btn-outline-brand svg{width:14px;height:14px}
+
+    /* filter bar */
+    .filter-bar{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:var(--shadow-sm);margin-bottom:18px}
+    .filter-bar input,.filter-bar select{border:1px solid var(--border);background:var(--body-bg);color:var(--text-main);font-size:13px;padding:7px 11px;border-radius:var(--radius);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .15s}
+    .filter-bar input:focus,.filter-bar select:focus{border-color:var(--brand-mid)}
+    .filter-bar input{width:210px}
+    .filter-bar select{cursor:pointer}
+    .filter-divider{width:1px;height:22px;background:var(--border);margin:0 2px}
+    .filter-label{font-size:12px;color:var(--text-muted);font-weight:500}
+    .filter-count{margin-left:auto;font-size:12px;color:var(--text-muted);font-family:'DM Mono',monospace;white-space:nowrap}
+
+    /* table */
+    .table-wrap{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);overflow:hidden}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    thead th{background:var(--body-bg);color:var(--text-muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;padding:10px 14px;border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;user-select:none}
+    thead th:hover{color:var(--text-main)}
+    thead th.sorted{color:var(--brand)}
+    .sort-arrow{margin-left:4px;opacity:.5;font-size:9px}
+    thead th.sorted .sort-arrow{opacity:1}
+    tbody td{padding:11px 14px;border-bottom:1px solid var(--border);color:var(--text-main);vertical-align:middle}
+    tbody tr:last-child td{border-bottom:none}
+    tbody tr:hover td{background:#f9fbfa;cursor:pointer}
+
+    /* badges & tags */
+    .badge-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500}
+    .b-stock{background:var(--brand-light);color:#085041}
+    .b-mating{background:#e8f0fb;color:#1a5fa0}
+    .b-ended{background:#f5f5f4;color:#5a5a58}
+    .b-pup{background:var(--warn-bg);color:#8a5200}
+    .b-male{background:#e8f0fb;color:#1a5fa0}
+    .b-female{background:#fbeaf0;color:#8a2d55}
+    .dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+    .dot-green{background:var(--brand)}
+    .dot-blue{background:#2e7fc7}
+    .dot-gray{background:#bbb}
+    .dot-amber{background:#e8a020}
+    .tag{font-family:'DM Mono',monospace;font-size:11.5px;background:var(--body-bg);border:1px solid var(--border);color:var(--text-main);padding:2px 7px;border-radius:5px;display:inline-block}
+    .tag-link{color:var(--brand);border-color:#c2ddd6;background:var(--brand-light)}
+    .mono{font-family:'DM Mono',monospace;font-size:12px}
+
+    /* pagination */
+    .pag-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-top:1px solid var(--border);background:var(--body-bg);font-size:12px;color:var(--text-muted)}
+    .page-btns{display:flex;gap:4px}
+    .page-btn{min-width:30px;height:30px;border-radius:7px;border:1px solid var(--border);background:var(--card-bg);color:var(--text-main);font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif;transition:all .12s;padding:0 6px}
+    .page-btn:hover{background:var(--body-bg)}
+    .page-btn.active{background:var(--brand);color:white;border-color:var(--brand);font-weight:600}
+    .page-btn:disabled{opacity:.35;cursor:not-allowed;pointer-events:none}
+
+    /* drawer */
+    .drawer-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:200}
+    .drawer-overlay.open{display:block}
+    .drawer{position:fixed;top:0;right:-480px;width:460px;height:100vh;background:var(--card-bg);z-index:201;box-shadow:-8px 0 32px rgba(0,0,0,.12);display:flex;flex-direction:column;transition:right .28s cubic-bezier(.4,0,.2,1);overflow-y:auto}
+    .drawer.open{right:0}
+    .drawer-header{padding:20px 22px 16px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;flex-shrink:0}
+    .drawer-title{font-size:16px;font-weight:600;color:var(--text-main)}
+    .drawer-sub{font-size:12px;color:var(--text-muted);margin-top:3px}
+    .drawer-close{width:30px;height:30px;border-radius:7px;border:1px solid var(--border);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:16px;flex-shrink:0;transition:all .12s;line-height:1}
+    .drawer-close:hover{background:var(--body-bg);color:var(--text-main)}
+    .drawer-body{padding:20px 22px;flex:1}
+    .drawer-section{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:10px;margin-top:20px}
+    .drawer-section:first-child{margin-top:0}
+    .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .detail-item{background:var(--body-bg);border-radius:8px;padding:10px 12px}
+    .detail-label{font-size:11px;color:var(--text-muted);margin-bottom:3px}
+    .detail-val{font-size:13px;font-weight:500;color:var(--text-main)}
+    .detail-val.mv{font-family:'DM Mono',monospace;font-size:12px}
+    .geno-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+    .geno-row:last-child{border-bottom:none}
+    .drawer-actions{padding:16px 22px;border-top:1px solid var(--border);display:flex;gap:8px;flex-shrink:0}
+    .btn-sm-primary{flex:1;background:var(--brand);color:white;border:none;border-radius:var(--radius);padding:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .15s}
+    .btn-sm-primary:hover{background:var(--brand-dark)}
+    .btn-sm-secondary{flex:1;background:white;color:var(--text-main);border:1px solid var(--border);border-radius:var(--radius);padding:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .15s}
+    .btn-sm-secondary:hover{background:var(--body-bg)}
+    .btn-sm-danger{background:var(--danger-bg);color:var(--danger);border:1px solid #f0c5bf;border-radius:var(--radius);padding:8px 14px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+    .btn-sm-danger:hover{background:#f9dbd7}
+
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    .fi{animation:fadeInUp .3s ease both}
+    .d1{animation-delay:.05s}.d2{animation-delay:.12s}
+
+    @media(max-width:991px){
+      .sidebar{width:60px}
+      .brand-name,.brand-tag,.sidebar-section,.nav-link span,.nav-badge,.user-name,.user-role{display:none}
+      .main-wrapper{margin-left:60px}
+      .nav-link{justify-content:center;padding:12px}
+      .drawer{width:100%;right:-100%}
+    }
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <a href="index.html" class="sidebar-brand">
+    <div class="brand-logo">
+      <svg viewBox="0 0 20 20"><circle cx="10" cy="7" r="4"/><path d="M3 18c0-3.9 3.1-7 7-7s7 3.1 7 7" stroke="white" stroke-width="1.5" fill="none"/><path d="M14 4.5c.9-.6 1.9-.5 2.3 0" stroke="white" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M6 4.5c-.9-.6-1.9-.5-2.3 0" stroke="white" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>
+    </div>
+    <div><div class="brand-name">ColonyOS</div><div class="brand-tag">Mouse Colony Mgmt</div></div>
+  </a>
+  <div class="sidebar-section">Core</div>
+  <a href="index.html" class="nav-link">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="3" width="6" height="6" rx="1.2"/><rect x="11" y="3" width="6" height="6" rx="1.2"/><rect x="3" y="11" width="6" height="6" rx="1.2"/><rect x="11" y="11" width="6" height="6" rx="1.2"/></svg>
+    <span>Dashboard</span><span class="nav-badge">3</span>
+  </a>
+  <a href="animals.html" class="nav-link active">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="6" r="3.5"/><path d="M3 18c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg>
+    <span>Animals</span>
+  </a>
+  <a href="matings.html" class="nav-link">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6.5" cy="7" r="3"/><circle cx="13.5" cy="7" r="3"/><path d="M1.5 17c0-2.8 2.2-5 5-5"/><path d="M18.5 17c0-2.8-2.2-5-5-5"/><line x1="10" y1="12" x2="10" y2="17"/><line x1="8" y1="15" x2="12" y2="15"/></svg>
+    <span>Matings</span>
+  </a>
+  <a href="litters.html" class="nav-link">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="5" cy="11" r="2.5"/><circle cx="10" cy="8" r="2.5"/><circle cx="15" cy="11" r="2.5"/><circle cx="7.5" cy="15.5" r="2"/><circle cx="12.5" cy="15.5" r="2"/></svg>
+    <span>Litters</span>
+  </a>
+  <a href="cages.html" class="nav-link">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="3" width="14" height="14" rx="1.5"/><line x1="8" y1="3" x2="8" y2="17"/><line x1="12" y1="3" x2="12" y2="17"/><line x1="3" y1="9" x2="17" y2="9"/><line x1="3" y1="13" x2="17" y2="13"/></svg>
+    <span>Cages</span>
+  </a>
+  <div class="sidebar-section">Analysis</div>
+  <a href="reports.html" class="nav-link">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><polyline points="3,15 7,9 10,12 13,6 17,9"/><line x1="3" y1="17" x2="17" y2="17"/></svg>
+    <span>Reports</span>
+  </a>
+  <div class="sidebar-footer">
+    <div class="d-flex align-items-center gap-2">
+      <div class="user-avatar">JB</div>
+      <div><div class="user-name">J. Bro</div><div class="user-role">Lab Admin</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main-wrapper">
+  <header class="topbar">
+    <div>
+      <h1 class="page-title">Animals</h1>
+      <p class="page-sub" id="page-sub">104 animals · 2 strains · 2 rooms</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <button class="btn-outline-brand">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 3v10M5 8l5 5 5-5"/><path d="M3 17h14"/></svg>
+        Export CSV
+      </button>
+      <button class="btn-brand" onclick="openDrawer(null)">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="10" y1="4" x2="10" y2="16"/><line x1="4" y1="10" x2="16" y2="10"/></svg>
+        Add Animal
+      </button>
+    </div>
+  </header>
+
+  <main class="page-content">
+
+    <div class="filter-bar fi d1">
+      <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="var(--text-muted)" stroke-width="1.8" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="5.5"/><line x1="13" y1="13" x2="17" y2="17"/></svg>
+      <input type="text" id="search" placeholder="Search tag, strain, cage…" oninput="applyFilters()">
+      <div class="filter-divider"></div>
+      <span class="filter-label">Strain</span>
+      <select id="f-strain" onchange="applyFilters()">
+        <option value="">All</option>
+        <option value="tdTomato">tdTomato VatCre</option>
+        <option value="NSG">NSG</option>
+      </select>
+      <select id="f-state" onchange="applyFilters()">
+        <option value="">All states</option>
+        <option value="Stock">Stock</option>
+        <option value="Mating">Mating</option>
+        <option value="Pup">Pup</option>
+        <option value="Ended">Ended</option>
+      </select>
+      <select id="f-sex" onchange="applyFilters()">
+        <option value="">All sexes</option>
+        <option value="M">Male</option>
+        <option value="F">Female</option>
+        <option value="Unknown">Unknown</option>
+      </select>
+      <select id="f-room" onchange="applyFilters()">
+        <option value="">All rooms</option>
+        <option value="Room 1">Room 1</option>
+        <option value="Room 2">Room 2</option>
+      </select>
+      <div class="filter-count" id="filter-count">Showing 58 animals</div>
+    </div>
+
+    <div class="table-wrap fi d2">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="sortBy('tag')" id="th-tag" class="sorted">Tag <span class="sort-arrow">▲</span></th>
+            <th onclick="sortBy('strain')" id="th-strain">Strain <span class="sort-arrow">↕</span></th>
+            <th onclick="sortBy('sex')" id="th-sex">Sex <span class="sort-arrow">↕</span></th>
+            <th onclick="sortBy('dob')" id="th-dob">Date of Birth <span class="sort-arrow">↕</span></th>
+            <th onclick="sortBy('age')" id="th-age">Age <span class="sort-arrow">↕</span></th>
+            <th onclick="sortBy('state')" id="th-state">State <span class="sort-arrow">↕</span></th>
+            <th onclick="sortBy('cage')" id="th-cage">Cage <span class="sort-arrow">↕</span></th>
+            <th>Genotype</th>
+            <th>Protocol</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="pag-bar">
+        <span id="pag-info"></span>
+        <div class="page-btns" id="page-btns"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Drawer -->
+<div class="drawer-overlay" id="overlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <div>
+      <div class="drawer-title" id="d-title">Animal</div>
+      <div class="drawer-sub" id="d-sub"></div>
+    </div>
+    <button class="drawer-close" onclick="closeDrawer()">✕</button>
+  </div>
+  <div class="drawer-body" id="d-body"></div>
+  <div class="drawer-actions">
+    <button class="btn-sm-primary">Edit Animal</button>
+    <button class="btn-sm-secondary">View Lineage</button>
+    <button class="btn-sm-danger">End / Cull</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const DATA = [
+  {tag:'T1', strain:'tdTomato VatCre',sex:'M',dob:'2024-03-10',state:'Stock', cage:'Tom1',room:'Room 1',proto:'P101',dad:'—',mom:'—',geno:[{g:'tdTom',a:'+/+'},{g:'VatCre',a:'+'}]},
+  {tag:'T2', strain:'tdTomato VatCre',sex:'M',dob:'2024-03-10',state:'Stock', cage:'Tom1',room:'Room 1',proto:'P101',dad:'—',mom:'—',geno:[{g:'tdTom',a:'+/+'},{g:'VatCre',a:'+'}]},
+  {tag:'T3', strain:'tdTomato VatCre',sex:'M',dob:'2024-03-10',state:'Stock', cage:'Tom1',room:'Room 1',proto:'P101',dad:'—',mom:'—',geno:[{g:'tdTom',a:'+/+'},{g:'VatCre',a:'+'}]},
+  {tag:'T4', strain:'tdTomato VatCre',sex:'M',dob:'2024-03-10',state:'Stock', cage:'Tom1',room:'Room 1',proto:'P101',dad:'—',mom:'—',geno:[{g:'tdTom',a:'+/+'},{g:'VatCre',a:'+'}]},
+  {tag:'T5', strain:'tdTomato VatCre',sex:'M',dob:'2024-03-10',state:'Mating',cage:'Tom2',room:'Room 1',proto:'P101',dad:'—',mom:'—',geno:[{g:'tdTom',a:'+/-'},{g:'VatCre',a:'-'}]},
+  {tag:'T6', strain:'tdTomato VatCre',sex:'F',dob:'2024-03-10',state:'Stock', cage:'Tom3',room:'Room 1',proto:'P101',dad:'—',mom:'—',geno:[{g:'tdTom',a:'+/-'},{g:'VatCre',a:'-'}]},
+  {tag:'T7', strain:'tdTomato VatCre',sex:'F',dob:'2024-03-10',state:'Stock', cage:'Tom3',room:'Room 1',proto:'P101',dad:'—',mom:'—',geno:[{g:'tdTom',a:'+/-'},{g:'VatCre',a:'-'}]},
+  {tag:'T8', strain:'tdTomato VatCre',sex:'M',dob:'2024-04-13',state:'Ended', cage:'—',   room:'—',     proto:'P101',dad:'—',mom:'—',geno:[],end:'2024-07-06',endT:'Euthanized'},
+  {tag:'T9', strain:'tdTomato VatCre',sex:'F',dob:'2024-05-13',state:'Stock', cage:'Tom3',room:'Room 1',proto:'P101',dad:'—',mom:'—',geno:[{g:'tdTom',a:'+/-'},{g:'VatCre',a:'-'}]},
+  {tag:'T10',strain:'tdTomato VatCre',sex:'F',dob:'2024-05-13',state:'Stock', cage:'Tom3',room:'Room 1',proto:'P101',dad:'—',mom:'—',geno:[{g:'tdTom',a:'+/+'},{g:'VatCre',a:'+'}]},
+  {tag:'T11',strain:'tdTomato VatCre',sex:'F',dob:'2024-05-13',state:'Stock', cage:'Tom3',room:'Room 1',proto:'P101',dad:'—',mom:'—',geno:[{g:'tdTom',a:'+/+'},{g:'VatCre',a:'+'}]},
+  {tag:'T12',strain:'tdTomato VatCre',sex:'F',dob:'2024-05-13',state:'Mating',cage:'Tom2',room:'Room 1',proto:'P101',dad:'—',mom:'—',geno:[{g:'tdTom',a:'+/+'},{g:'VatCre',a:'+'}]},
+  {tag:'T13',strain:'tdTomato VatCre',sex:'M',dob:'2024-05-13',state:'Stock', cage:'Tom4',room:'Room 1',proto:'P101',dad:'—',mom:'—',geno:[{g:'tdTom',a:'+/+'},{g:'VatCre',a:'+'}]},
+  {tag:'T14',strain:'tdTomato VatCre',sex:'M',dob:'2024-05-13',state:'Stock', cage:'Tom4',room:'Room 1',proto:'P101',dad:'—',mom:'—',geno:[{g:'tdTom',a:'+/-'},{g:'VatCre',a:'-'}]},
+  {tag:'T15',strain:'tdTomato VatCre',sex:'M',dob:'2024-05-13',state:'Stock', cage:'Tom4',room:'Room 1',proto:'P101',dad:'—',mom:'—',geno:[{g:'tdTom',a:'+/-'},{g:'VatCre',a:'-'}]},
+  {tag:'T16',strain:'tdTomato VatCre',sex:'M',dob:'2024-05-13',state:'Stock', cage:'Tom4',room:'Room 1',proto:'P101',dad:'—',mom:'—',geno:[{g:'tdTom',a:'+/-'},{g:'VatCre',a:'-'}]},
+  {tag:'T17',strain:'tdTomato VatCre',sex:'M',dob:'2024-05-13',state:'Stock', cage:'Tom5',room:'Room 1',proto:'P101',dad:'—',mom:'—',geno:[]},
+  {tag:'T18',strain:'tdTomato VatCre',sex:'M',dob:'2024-05-13',state:'Stock', cage:'Tom5',room:'Room 1',proto:'P101',dad:'—',mom:'—',geno:[]},
+  {tag:'T19',strain:'tdTomato VatCre',sex:'M',dob:'2024-05-13',state:'Stock', cage:'Tom5',room:'Room 1',proto:'P101',dad:'—',mom:'—',geno:[]},
+  {tag:'T20',strain:'tdTomato VatCre',sex:'F',dob:'2024-05-14',state:'Ended', cage:'—',   room:'—',     proto:'P102',dad:'—',mom:'—',geno:[],end:'2024-07-06',endT:'Euthanized'},
+  {tag:'T21',strain:'tdTomato VatCre',sex:'M',dob:'2024-05-14',state:'Ended', cage:'—',   room:'—',     proto:'P102',dad:'—',mom:'—',geno:[],end:'2024-07-06',endT:'Found dead'},
+  {tag:'T22',strain:'tdTomato VatCre',sex:'M',dob:'2024-05-28',state:'Mating',cage:'Tom9',room:'Room 2',proto:'P102',dad:'—',mom:'—',geno:[{g:'tdTom',a:'+/+'},{g:'VatCre',a:'-'}]},
+  {tag:'T23',strain:'tdTomato VatCre',sex:'F',dob:'2024-05-28',state:'Mating',cage:'Tom9',room:'Room 2',proto:'P102',dad:'—',mom:'—',geno:[{g:'tdTom',a:'+/+'},{g:'VatCre',a:'-'}]},
+  {tag:'T24',strain:'tdTomato VatCre',sex:'F',dob:'2024-06-14',state:'Stock', cage:'Tom7',room:'Room 1',proto:'P102',dad:'—',mom:'—',geno:[{g:'WT',a:'—'}]},
+  {tag:'T25',strain:'tdTomato VatCre',sex:'F',dob:'2024-06-14',state:'Stock', cage:'Tom7',room:'Room 1',proto:'P102',dad:'—',mom:'—',geno:[{g:'WT',a:'—'}]},
+  {tag:'T30',strain:'tdTomato VatCre',sex:'M',dob:'2024-07-01',state:'Stock', cage:'Tom8',room:'Room 2',proto:'P102',dad:'—',mom:'—',geno:[{g:'tdTom',a:'+/-'},{g:'VatCre',a:'+'}]},
+  {tag:'T31',strain:'tdTomato VatCre',sex:'F',dob:'2024-07-01',state:'Stock', cage:'Tom8',room:'Room 2',proto:'P102',dad:'—',mom:'—',geno:[{g:'tdTom',a:'+/+'},{g:'VatCre',a:'+'}]},
+  {tag:'T39',strain:'tdTomato VatCre',sex:'M',dob:'2024-08-02',state:'Stock', cage:'Tom12',room:'Room 2',proto:'P103',dad:'T5',mom:'T12',geno:[],wean:'2024-08-23'},
+  {tag:'T40',strain:'tdTomato VatCre',sex:'M',dob:'2024-08-02',state:'Stock', cage:'Tom12',room:'Room 2',proto:'P103',dad:'T5',mom:'T12',geno:[],wean:'2024-08-23'},
+  {tag:'T41',strain:'tdTomato VatCre',sex:'M',dob:'2024-08-02',state:'Stock', cage:'Tom12',room:'Room 2',proto:'P103',dad:'T5',mom:'T12',geno:[],wean:'2024-08-23'},
+  {tag:'T42',strain:'tdTomato VatCre',sex:'M',dob:'2024-08-02',state:'Stock', cage:'Tom12',room:'Room 2',proto:'P103',dad:'T5',mom:'T12',geno:[],wean:'2024-08-23'},
+  {tag:'T43',strain:'tdTomato VatCre',sex:'F',dob:'2024-08-02',state:'Stock', cage:'Tom10',room:'Room 2',proto:'P103',dad:'T5',mom:'T12',geno:[],wean:'2024-08-23'},
+  {tag:'T44',strain:'tdTomato VatCre',sex:'F',dob:'2024-08-02',state:'Stock', cage:'Tom10',room:'Room 2',proto:'P103',dad:'T5',mom:'T12',geno:[],wean:'2024-08-23'},
+  {tag:'T45',strain:'tdTomato VatCre',sex:'F',dob:'2024-08-02',state:'Stock', cage:'Tom10',room:'Room 2',proto:'P103',dad:'T5',mom:'T12',geno:[],wean:'2024-08-23'},
+  {tag:'T46',strain:'tdTomato VatCre',sex:'F',dob:'2024-08-02',state:'Stock', cage:'Tom10',room:'Room 2',proto:'P103',dad:'T5',mom:'T12',geno:[],wean:'2024-08-23'},
+  {tag:'C24',strain:'NSG',sex:'F',dob:'2024-06-14',state:'Mating',cage:'BL1',room:'Room 2',proto:'P103',dad:'—',mom:'—',geno:[{g:'WT',a:'—'}]},
+  {tag:'C25',strain:'NSG',sex:'M',dob:'2024-06-14',state:'Mating',cage:'BL1',room:'Room 2',proto:'P103',dad:'—',mom:'—',geno:[{g:'WT',a:'—'}]},
+  {tag:'C26',strain:'NSG',sex:'M',dob:'2024-06-14',state:'Mating',cage:'BL2',room:'Room 2',proto:'P103',dad:'—',mom:'—',geno:[{g:'WT',a:'—'}]},
+  {tag:'C27',strain:'NSG',sex:'F',dob:'2024-06-14',state:'Stock', cage:'BL3',room:'Room 2',proto:'P103',dad:'—',mom:'—',geno:[{g:'WT',a:'—'}]},
+  {tag:'C28',strain:'NSG',sex:'F',dob:'2024-06-23',state:'Mating',cage:'BL2',room:'Room 2',proto:'P103',dad:'—',mom:'—',geno:[{g:'WT',a:'—'}]},
+  {tag:'C30',strain:'NSG',sex:'M',dob:'2024-06-23',state:'Stock', cage:'BL3',room:'Room 2',proto:'P103',dad:'—',mom:'—',geno:[{g:'WT',a:'—'}]},
+  {tag:'C37',strain:'NSG',sex:'F',dob:'2024-07-22',state:'Stock', cage:'BL9',room:'Room 2',proto:'P103',dad:'C25',mom:'C24',geno:[{g:'WT',a:'—'}]},
+  {tag:'C38',strain:'NSG',sex:'F',dob:'2024-07-22',state:'Stock', cage:'BL9',room:'Room 2',proto:'P103',dad:'C25',mom:'C24',geno:[{g:'WT',a:'—'}]},
+  {tag:'C39',strain:'NSG',sex:'F',dob:'2024-07-22',state:'Stock', cage:'BL9',room:'Room 2',proto:'P103',dad:'C25',mom:'C24',geno:[{g:'WT',a:'—'}]},
+  {tag:'C40',strain:'NSG',sex:'M',dob:'2024-07-22',state:'Stock', cage:'BL9',room:'Room 2',proto:'P103',dad:'C25',mom:'C24',geno:[{g:'WT',a:'—'}]},
+  {tag:'C41',strain:'NSG',sex:'M',dob:'2024-07-22',state:'Stock', cage:'BL10',room:'Room 2',proto:'P103',dad:'C25',mom:'C24',geno:[{g:'WT',a:'—'}]},
+  {tag:'C42',strain:'NSG',sex:'M',dob:'2024-07-22',state:'Stock', cage:'BL10',room:'Room 2',proto:'P103',dad:'C25',mom:'C24',geno:[{g:'WT',a:'—'}]},
+  {tag:'C43',strain:'NSG',sex:'F',dob:'2024-07-22',state:'Stock', cage:'BL10',room:'Room 2',proto:'P103',dad:'C26',mom:'C28',geno:[{g:'WT',a:'—'}]},
+  {tag:'C44',strain:'NSG',sex:'F',dob:'2024-07-22',state:'Stock', cage:'BL10',room:'Room 2',proto:'P103',dad:'C26',mom:'C28',geno:[{g:'WT',a:'—'}]},
+  {tag:'C45',strain:'NSG',sex:'M',dob:'2024-08-07',state:'Stock', cage:'BL5',room:'Room 2',proto:'P103',dad:'—',mom:'—',geno:[{g:'WT',a:'—'}]},
+  {tag:'C46',strain:'NSG',sex:'M',dob:'2024-08-07',state:'Stock', cage:'BL5',room:'Room 2',proto:'P103',dad:'—',mom:'—',geno:[{g:'WT',a:'—'}]},
+  {tag:'C47',strain:'NSG',sex:'M',dob:'2024-08-07',state:'Stock', cage:'BL5',room:'Room 2',proto:'P103',dad:'—',mom:'—',geno:[{g:'WT',a:'—'}]},
+  {tag:'C48',strain:'NSG',sex:'M',dob:'2024-08-07',state:'Stock', cage:'BL5',room:'Room 2',proto:'P103',dad:'—',mom:'—',geno:[{g:'WT',a:'—'}]},
+  {tag:'C49',strain:'NSG',sex:'M',dob:'2024-08-07',state:'Stock', cage:'BL5',room:'Room 2',proto:'P103',dad:'—',mom:'—',geno:[{g:'WT',a:'—'}]},
+  {tag:'C50',strain:'NSG',sex:'F',dob:'2024-08-07',state:'Stock', cage:'BL6',room:'Room 2',proto:'P103',dad:'—',mom:'—',geno:[{g:'WT',a:'—'}]},
+  {tag:'C51',strain:'NSG',sex:'F',dob:'2024-08-07',state:'Stock', cage:'BL6',room:'Room 2',proto:'P103',dad:'—',mom:'—',geno:[{g:'WT',a:'—'}]},
+  {tag:'C52',strain:'NSG',sex:'F',dob:'2024-08-07',state:'Stock', cage:'BL6',room:'Room 2',proto:'P103',dad:'—',mom:'—',geno:[{g:'WT',a:'—'}]},
+  {tag:'C53',strain:'NSG',sex:'F',dob:'2024-08-07',state:'Stock', cage:'BL6',room:'Room 2',proto:'P103',dad:'—',mom:'—',geno:[{g:'WT',a:'—'}]},
+  {tag:'C54',strain:'NSG',sex:'F',dob:'2024-08-07',state:'Stock', cage:'BL6',room:'Room 2',proto:'P103',dad:'—',mom:'—',geno:[{g:'WT',a:'—'}]},
+];
+
+const PER = 20;
+let rows = [...DATA], page = 1, sKey = 'tag', sAsc = true;
+
+function calcAge(dob){
+  const d=new Date(dob),now=new Date('2026-03-15');
+  const days=Math.floor((now-d)/86400000);
+  if(days<30) return days+'d';
+  const mo=Math.floor(days/30.4);
+  return mo<24 ? mo+'mo' : Math.floor(mo/12)+'yr '+mo%12+'mo';
+}
+function stateBadge(s){
+  const cls={Stock:'b-stock',Mating:'b-mating',Ended:'b-ended',Pup:'b-pup'};
+  const dot={Stock:'dot-green',Mating:'dot-blue',Ended:'dot-gray',Pup:'dot-amber'};
+  return `<span class="badge-pill ${cls[s]||'b-ended'}"><span class="dot ${dot[s]||'dot-gray'}"></span>${s}</span>`;
+}
+function sexBadge(s){
+  if(s==='M') return `<span class="badge-pill b-male">♂ M</span>`;
+  if(s==='F') return `<span class="badge-pill b-female">♀ F</span>`;
+  return `<span style="color:var(--text-muted);font-size:12px">?</span>`;
+}
+function genoStr(g){
+  if(!g||!g.length) return `<span style="color:var(--warn);font-size:11px;font-weight:500">⚠ pending</span>`;
+  return g.map(x=>`<span class="mono" style="font-size:11px">${x.g} <b>${x.a}</b></span>`).join(' ');
+}
+
+function render(){
+  const s=(page-1)*PER, e=s+PER, slice=rows.slice(s,e);
+  const tb=document.getElementById('tbody');
+  if(!slice.length){
+    tb.innerHTML=`<tr><td colspan="9" style="text-align:center;padding:36px;color:var(--text-muted)">No animals match your filters</td></tr>`;
+  } else {
+    tb.innerHTML=slice.map((a,i)=>`<tr onclick="openDrawer(${DATA.indexOf(a)})" title="Click to view details">
+      <td><span class="tag tag-link">${a.tag}</span></td>
+      <td style="font-size:12px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${a.strain}</td>
+      <td>${sexBadge(a.sex)}</td>
+      <td><span class="mono">${a.dob}</span></td>
+      <td><span class="mono" style="color:var(--text-muted)">${calcAge(a.dob)}</span></td>
+      <td>${stateBadge(a.state)}</td>
+      <td>${a.cage!=='—'?`<span class="tag">${a.cage}</span>`:`<span style="color:var(--text-muted)">—</span>`}</td>
+      <td>${genoStr(a.geno)}</td>
+      <td><span class="mono" style="color:var(--text-muted)">${a.proto}</span></td>
+    </tr>`).join('');
+  }
+  document.getElementById('filter-count').textContent=`Showing ${rows.length} animal${rows.length!==1?'s':''}`;
+  renderPag();
+}
+
+function renderPag(){
+  const total=Math.ceil(rows.length/PER)||1;
+  document.getElementById('pag-info').textContent=`Page ${page} of ${total}`;
+  let h=`<button class="page-btn" onclick="go(${page-1})" ${page===1?'disabled':''}>‹</button>`;
+  for(let i=1;i<=total;i++){
+    if(total<=7||i===1||i===total||Math.abs(i-page)<=1)
+      h+=`<button class="page-btn ${i===page?'active':''}" onclick="go(${i})">${i}</button>`;
+    else if(Math.abs(i-page)===2)
+      h+=`<button class="page-btn" style="cursor:default;border:none;background:none;pointer-events:none">…</button>`;
+  }
+  h+=`<button class="page-btn" onclick="go(${page+1})" ${page===total?'disabled':''}>›</button>`;
+  document.getElementById('page-btns').innerHTML=h;
+}
+
+function go(p){ const t=Math.ceil(rows.length/PER)||1; page=Math.max(1,Math.min(p,t)); render(); }
+
+function applyFilters(){
+  const q=document.getElementById('search').value.toLowerCase();
+  const st=document.getElementById('f-strain').value;
+  const s=document.getElementById('f-state').value;
+  const sx=document.getElementById('f-sex').value;
+  const r=document.getElementById('f-room').value;
+  rows=DATA.filter(a=>
+    (!q||a.tag.toLowerCase().includes(q)||a.strain.toLowerCase().includes(q)||a.cage.toLowerCase().includes(q)||a.proto.toLowerCase().includes(q))&&
+    (!st||a.strain.includes(st))&&(!s||a.state===s)&&(!sx||a.sex===sx)&&(!r||a.room===r)
+  );
+  page=1; render();
+}
+
+function sortBy(k){
+  if(sKey===k) sAsc=!sAsc; else{sKey=k;sAsc=true;}
+  document.querySelectorAll('thead th').forEach(th=>{th.classList.remove('sorted');th.querySelector('.sort-arrow').textContent='↕';});
+  const th=document.getElementById('th-'+k);
+  if(th){th.classList.add('sorted');th.querySelector('.sort-arrow').textContent=sAsc?'▲':'▼';}
+  rows.sort((a,b)=>{
+    let av=k==='age'?new Date(a.dob).getTime():a[k]||'';
+    let bv=k==='age'?new Date(b.dob).getTime():b[k]||'';
+    if(k==='age') return sAsc?av-bv:bv-av;
+    return sAsc?String(av).localeCompare(String(bv)):String(bv).localeCompare(String(av));
+  });
+  render();
+}
+
+function openDrawer(idx){
+  const ov=document.getElementById('overlay'), dr=document.getElementById('drawer');
+  if(idx===null){
+    document.getElementById('d-title').textContent='New Animal';
+    document.getElementById('d-sub').textContent='Register a new mouse in the colony';
+    document.getElementById('d-body').innerHTML=`<p style="color:var(--text-muted);font-size:13px;margin-top:8px">Animal form coming soon.</p>`;
+  } else {
+    const a=DATA[idx];
+    document.getElementById('d-title').innerHTML=`Animal <span class="tag tag-link">${a.tag}</span>`;
+    document.getElementById('d-sub').textContent=`${a.strain} · ${a.sex==='M'?'♂ Male':'♀ Female'} · ${a.state}`;
+    document.getElementById('d-body').innerHTML=`
+      <div class="drawer-section">Identity</div>
+      <div class="detail-grid">
+        <div class="detail-item"><div class="detail-label">Tag</div><div class="detail-val mv">${a.tag}</div></div>
+        <div class="detail-item"><div class="detail-label">Sex</div><div class="detail-val">${a.sex==='M'?'♂ Male':a.sex==='F'?'♀ Female':'Unknown'}</div></div>
+        <div class="detail-item"><div class="detail-label">Date of birth</div><div class="detail-val mv">${a.dob}</div></div>
+        <div class="detail-item"><div class="detail-label">Age</div><div class="detail-val">${calcAge(a.dob)}</div></div>
+        <div class="detail-item"><div class="detail-label">State</div><div class="detail-val">${stateBadge(a.state)}</div></div>
+        <div class="detail-item"><div class="detail-label">Protocol</div><div class="detail-val mv">${a.proto}</div></div>
+      </div>
+      <div class="drawer-section">Location</div>
+      <div class="detail-grid">
+        <div class="detail-item"><div class="detail-label">Cage</div><div class="detail-val mv">${a.cage}</div></div>
+        <div class="detail-item"><div class="detail-label">Room</div><div class="detail-val">${a.room}</div></div>
+      </div>
+      <div class="drawer-section">Strain &amp; Genotype</div>
+      <div class="detail-item" style="margin-bottom:10px"><div class="detail-label">Mouse line / Strain</div><div class="detail-val">${a.strain}</div></div>
+      <div style="background:var(--body-bg);border-radius:8px;padding:2px 12px;border:1px solid var(--border)">
+        ${a.geno.length?a.geno.map(g=>`<div class="geno-row"><span style="color:var(--text-muted);font-size:12px">${g.g}</span><span class="mono" style="font-weight:600">${g.a}</span></div>`).join(''):`<div class="geno-row"><span style="color:var(--warn);font-size:12px;font-weight:500">⚠ No genotype recorded — action needed</span></div>`}
+      </div>
+      <div class="drawer-section">Parentage</div>
+      <div class="detail-grid">
+        <div class="detail-item"><div class="detail-label">Father (sire)</div><div class="detail-val mv">${a.dad}</div></div>
+        <div class="detail-item"><div class="detail-label">Mother (dam)</div><div class="detail-val mv">${a.mom}</div></div>
+      </div>
+      ${a.wean?`<div class="drawer-section">Litter Info</div><div class="detail-item"><div class="detail-label">Wean date</div><div class="detail-val mv">${a.wean}</div></div>`:''}
+      ${a.state==='Ended'?`<div class="drawer-section">End Record</div><div class="detail-grid"><div class="detail-item"><div class="detail-label">End date</div><div class="detail-val mv">${a.end||'—'}</div></div><div class="detail-item"><div class="detail-label">Reason</div><div class="detail-val">${a.endT||'—'}</div></div></div>`:''}
+    `;
+  }
+  ov.classList.add('open'); dr.classList.add('open');
+}
+
+function closeDrawer(){
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('drawer').classList.remove('open');
+}
+
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeDrawer(); });
+render();
+</script>
+</body>
+</html>

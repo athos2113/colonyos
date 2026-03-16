@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ColonyOS — Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --brand:        #1a7a5e;
+      --brand-dark:   #135c47;
+      --brand-light:  #e8f5f1;
+      --brand-mid:    #2da882;
+      --sidebar-bg:   #0f1f1a;
+      --sidebar-text: #8fb8ad;
+      --sidebar-active-bg: #1a3530;
+      --sidebar-active-text: #4dd4a8;
+      --body-bg:      #f5f7f6;
+      --card-bg:      #ffffff;
+      --border:       #e2e8e5;
+      --text-muted:   #7a8f89;
+      --text-main:    #1a2e28;
+      --danger:       #c94b3a;
+      --danger-bg:    #fdf1ef;
+      --warn:         #c47d1a;
+      --warn-bg:      #fdf5e8;
+      --info:         #1a7a5e;
+      --info-bg:      #e8f5f1;
+      --radius:       10px;
+      --radius-lg:    14px;
+      --shadow-sm:    0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow:       0 4px 12px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--body-bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      margin: 0;
+      font-size: 14px;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 230px;
+      min-height: 100vh;
+      background: var(--sidebar-bg);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0;
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .sidebar-brand {
+      padding: 22px 20px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+    }
+    .brand-logo {
+      width: 34px; height: 34px;
+      background: var(--brand);
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-logo svg { width: 19px; height: 19px; fill: white; }
+    .brand-name { color: #fff; font-weight: 600; font-size: 15px; line-height: 1.2; }
+    .brand-tag  { color: var(--sidebar-text); font-size: 11px; }
+
+    .sidebar-section {
+      padding: 18px 20px 6px;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.25);
+      font-weight: 500;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 20px;
+      color: var(--sidebar-text);
+      font-size: 13.5px;
+      font-weight: 400;
+      border-radius: 0;
+      transition: all 0.15s;
+      text-decoration: none;
+      position: relative;
+    }
+    .nav-link svg { width: 16px; height: 16px; opacity: 0.7; flex-shrink: 0; }
+    .nav-link:hover { color: #fff; background: rgba(255,255,255,0.05); }
+    .nav-link.active {
+      color: var(--sidebar-active-text);
+      background: var(--sidebar-active-bg);
+      font-weight: 500;
+    }
+    .nav-link.active::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 4px; bottom: 4px;
+      width: 3px;
+      background: var(--brand-mid);
+      border-radius: 0 3px 3px 0;
+    }
+    .nav-link.active svg { opacity: 1; }
+
+    .nav-badge {
+      margin-left: auto;
+      background: var(--danger);
+      color: white;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 20px;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 16px 20px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .user-avatar {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      background: var(--brand);
+      color: white;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .user-name  { color: #fff; font-size: 13px; font-weight: 500; }
+    .user-role  { color: var(--sidebar-text); font-size: 11px; }
+
+    /* ── Main ── */
+    .main-wrapper {
+      margin-left: 230px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ── Topbar ── */
+    .topbar {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .page-title { font-size: 17px; font-weight: 600; color: var(--text-main); margin: 0; }
+    .page-sub   { font-size: 12px; color: var(--text-muted); margin: 1px 0 0; }
+
+    .btn-outline-brand {
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .btn-outline-brand:hover { background: var(--body-bg); }
+    .btn-brand {
+      border: none;
+      background: var(--brand);
+      color: white;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 15px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .btn-brand:hover { background: var(--brand-dark); }
+    .btn-brand svg, .btn-outline-brand svg { width: 14px; height: 14px; }
+
+    /* ── Page content ── */
+    .page-content { padding: 24px 28px; flex: 1; }
+
+    /* ── Stat cards ── */
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+      transition: box-shadow 0.2s, transform 0.2s;
+      height: 100%;
+    }
+    .stat-card:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+    .stat-card.green::after { background: var(--brand); }
+    .stat-card.amber::after { background: #e8a020; }
+    .stat-card.blue::after  { background: #2e7fc7; }
+
+    .stat-icon {
+      width: 38px; height: 38px;
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 14px;
+    }
+    .stat-icon svg { width: 18px; height: 18px; }
+    .stat-icon.green { background: var(--brand-light); }
+    .stat-icon.green svg { stroke: var(--brand); }
+    .stat-icon.amber { background: #fef5e6; }
+    .stat-icon.amber svg { stroke: #c47d1a; }
+    .stat-icon.blue  { background: #e8f0fb; }
+    .stat-icon.blue  svg { stroke: #2e7fc7; }
+
+    .stat-value { font-size: 30px; font-weight: 600; line-height: 1; color: var(--text-main); margin-bottom: 4px; }
+    .stat-label { font-size: 11px; color: var(--text-muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 10px; }
+    .stat-delta { font-size: 12px; font-weight: 500; display: flex; align-items: center; gap: 4px; }
+    .stat-delta.up   { color: var(--brand); }
+    .stat-delta.warn { color: var(--warn); }
+    .stat-delta.neu  { color: var(--text-muted); }
+
+    /* ── Sections ── */
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; margin-top: 8px; }
+    .section-title  { font-size: 14px; font-weight: 600; color: var(--text-main); }
+    .section-link   { font-size: 12px; color: var(--brand); text-decoration: none; font-weight: 500; }
+    .section-link:hover { text-decoration: underline; }
+
+    /* ── Alert cards ── */
+    .alert-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.15s;
+    }
+    .alert-card:hover { box-shadow: var(--shadow); }
+    .alert-card.danger { border-left: 3px solid var(--danger); }
+    .alert-card.warn   { border-left: 3px solid #e8a020; }
+    .alert-card.info   { border-left: 3px solid var(--brand); }
+
+    .alert-icon-wrap {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 1px;
+    }
+    .alert-icon-wrap.danger { background: var(--danger-bg); }
+    .alert-icon-wrap.warn   { background: var(--warn-bg); }
+    .alert-icon-wrap.info   { background: var(--info-bg); }
+    .alert-icon-wrap svg { width: 15px; height: 15px; }
+    .alert-icon-wrap.danger svg { stroke: var(--danger); }
+    .alert-icon-wrap.warn   svg { stroke: var(--warn); }
+    .alert-icon-wrap.info   svg { stroke: var(--info); }
+
+    .alert-body { flex: 1; min-width: 0; }
+    .alert-title { font-size: 13px; font-weight: 600; color: var(--text-main); margin-bottom: 2px; }
+    .alert-desc  { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+    .alert-desc code {
+      font-family: 'DM Mono', monospace; font-size: 11px;
+      background: var(--body-bg); padding: 1px 5px;
+      border-radius: 4px; color: var(--text-main); border: 1px solid var(--border);
+    }
+    .alert-meta {
+      font-size: 11px; color: var(--text-muted);
+      white-space: nowrap; flex-shrink: 0;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 6px; margin-top: 2px;
+    }
+
+    /* ── Badges ── */
+    .badge-pill { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+    .badge-warn   { background: var(--warn-bg);   color: var(--warn); }
+    .badge-info   { background: var(--info-bg);   color: var(--info); }
+    .badge-blue   { background: #e8f0fb;           color: #2e7fc7; }
+
+    /* ── Table card ── */
+    .table-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .table-card table { width: 100%; border-collapse: collapse; margin: 0; font-size: 13px; }
+    .table-card thead th {
+      background: var(--body-bg); color: var(--text-muted);
+      font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.05em; padding: 10px 16px; border-bottom: 1px solid var(--border);
+    }
+    .table-card tbody td {
+      padding: 11px 16px; border-bottom: 1px solid var(--border);
+      color: var(--text-main); vertical-align: middle;
+    }
+    .table-card tbody tr:last-child td { border-bottom: none; }
+    .table-card tbody tr:hover td { background: var(--body-bg); }
+
+    /* ── Utilities ── */
+    .mono { font-family: 'DM Mono', monospace; font-size: 12px; }
+    .tag {
+      font-family: 'DM Mono', monospace; font-size: 11.5px;
+      background: var(--body-bg); border: 1px solid var(--border);
+      color: var(--text-main); padding: 2px 7px; border-radius: 5px; display: inline-block;
+    }
+
+    .mini-progress { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; margin-top: 8px; }
+    .mini-progress-fill { height: 100%; border-radius: 3px; background: var(--brand); }
+
+    /* ── Quick actions ── */
+    .quick-card {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 16px;
+      display: flex; align-items: center; gap: 12px;
+      cursor: pointer; transition: all 0.15s;
+      text-decoration: none; color: var(--text-main);
+      box-shadow: var(--shadow-sm); height: 100%;
+    }
+    .quick-card:hover { border-color: var(--brand); color: var(--brand); box-shadow: var(--shadow); transform: translateY(-1px); }
+    .quick-card-icon {
+      width: 36px; height: 36px; background: var(--brand-light);
+      border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .quick-card-icon svg { width: 16px; height: 16px; stroke: var(--brand); }
+    .quick-card-text { font-size: 13px; font-weight: 500; }
+    .quick-card-sub  { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+    /* ── Colony glance card ── */
+    .glance-card {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 20px 22px;
+      box-shadow: var(--shadow-sm); height: 100%;
+    }
+
+    /* ── Animations ── */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in   { animation: fadeInUp 0.35s ease both; }
+    .d1 { animation-delay: 0.05s; }
+    .d2 { animation-delay: 0.10s; }
+    .d3 { animation-delay: 0.15s; }
+    .d4 { animation-delay: 0.20s; }
+    .d5 { animation-delay: 0.25s; }
+    .d6 { animation-delay: 0.30s; }
+
+    @media (max-width: 991px) {
+      .sidebar { width: 60px; }
+      .brand-name, .brand-tag, .sidebar-section,
+      .nav-link span, .nav-badge, .user-name, .user-role { display: none; }
+      .main-wrapper { margin-left: 60px; }
+      .nav-link { justify-content: center; padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── Sidebar ─── -->
+  <aside class="sidebar">
+    <a href="index.html" class="sidebar-brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="10" cy="7" r="4"/>
+          <path d="M3 18c0-3.9 3.1-7 7-7s7 3.1 7 7" stroke="white" stroke-width="1.5" fill="none"/>
+          <path d="M14 4.5c.9-.6 1.9-.5 2.3 0" stroke="white" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+          <path d="M6 4.5c-.9-.6-1.9-.5-2.3 0" stroke="white" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">ColonyOS</div>
+        <div class="brand-tag">Mouse Colony Mgmt</div>
+      </div>
+    </a>
+
+    <div class="sidebar-section">Core</div>
+    <a href="index.html" class="nav-link active">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="3" width="6" height="6" rx="1.2"/><rect x="11" y="3" width="6" height="6" rx="1.2"/><rect x="3" y="11" width="6" height="6" rx="1.2"/><rect x="11" y="11" width="6" height="6" rx="1.2"/></svg>
+      <span>Dashboard</span>
+      <span class="nav-badge">3</span>
+    </a>
+    <a href="animals.html" class="nav-link">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="6" r="3.5"/><path d="M3 18c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg>
+      <span>Animals</span>
+    </a>
+    <a href="matings.html" class="nav-link">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6.5" cy="7" r="3"/><circle cx="13.5" cy="7" r="3"/><path d="M1.5 17c0-2.8 2.2-5 5-5"/><path d="M18.5 17c0-2.8-2.2-5-5-5"/><line x1="10" y1="12" x2="10" y2="17"/><line x1="8" y1="15" x2="12" y2="15"/></svg>
+      <span>Matings</span>
+    </a>
+    <a href="litters.html" class="nav-link">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="5" cy="11" r="2.5"/><circle cx="10" cy="8" r="2.5"/><circle cx="15" cy="11" r="2.5"/><circle cx="7.5" cy="15.5" r="2"/><circle cx="12.5" cy="15.5" r="2"/></svg>
+      <span>Litters</span>
+    </a>
+    <a href="cages.html" class="nav-link">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="3" width="14" height="14" rx="1.5"/><line x1="8" y1="3" x2="8" y2="17"/><line x1="12" y1="3" x2="12" y2="17"/><line x1="3" y1="9" x2="17" y2="9"/><line x1="3" y1="13" x2="17" y2="13"/></svg>
+      <span>Cages</span>
+    </a>
+
+    <div class="sidebar-section">Analysis</div>
+    <a href="reports.html" class="nav-link">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><polyline points="3,15 7,9 10,12 13,6 17,9"/><line x1="3" y1="17" x2="17" y2="17"/></svg>
+      <span>Reports</span>
+    </a>
+
+    <div class="sidebar-footer">
+      <div class="d-flex align-items-center gap-2">
+        <div class="user-avatar">JB</div>
+        <div>
+          <div class="user-name">J. Bro</div>
+          <div class="user-role">Lab Admin</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ─── Main ─── -->
+  <div class="main-wrapper">
+
+    <header class="topbar">
+      <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-sub">Colony overview &middot; Protocol P103 active &middot; March 14, 2026</p>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn-outline-brand">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 3v10M5 8l5 5 5-5"/><path d="M3 17h14"/></svg>
+          Import Excel
+        </button>
+        <button class="btn-brand">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="10" y1="4" x2="10" y2="16"/><line x1="4" y1="10" x2="16" y2="10"/></svg>
+          Add Animal
+        </button>
+      </div>
+    </header>
+
+    <main class="page-content">
+
+      <!-- Stat cards -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3 fade-in d1">
+          <div class="stat-card green">
+            <div class="stat-icon green">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="6" r="3.5"/><path d="M3 18c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg>
+            </div>
+            <div class="stat-label">Total Animals</div>
+            <div class="stat-value">104</div>
+            <div class="stat-delta up">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9V3M3 6l3-3 3 3"/></svg>
+              +5 pups this week
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3 fade-in d2">
+          <div class="stat-card blue">
+            <div class="stat-icon blue">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6.5" cy="7" r="3"/><circle cx="13.5" cy="7" r="3"/><path d="M1.5 17c0-2.8 2.2-5 5-5"/><path d="M18.5 17c0-2.8-2.2-5-5-5"/><line x1="10" y1="12" x2="10" y2="17"/><line x1="8" y1="15" x2="12" y2="15"/></svg>
+            </div>
+            <div class="stat-label">Active Matings</div>
+            <div class="stat-value">4</div>
+            <div class="stat-delta neu">1 disbanded recently</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3 fade-in d3">
+          <div class="stat-card amber">
+            <div class="stat-icon amber">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><line x1="10" y1="6" x2="10" y2="10.5"/><circle cx="10" cy="13.5" r=".8" fill="currentColor" stroke="none"/></svg>
+            </div>
+            <div class="stat-label">Pending Weans</div>
+            <div class="stat-value">5</div>
+            <div class="stat-delta warn">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3v6M6 10.5v.5"/></svg>
+              Due Oct 31 — overdue
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3 fade-in d4">
+          <div class="stat-card green">
+            <div class="stat-icon green">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="14" height="14" rx="1.5"/><line x1="8" y1="3" x2="8" y2="17"/><line x1="12" y1="3" x2="12" y2="17"/><line x1="3" y1="9" x2="17" y2="9"/></svg>
+            </div>
+            <div class="stat-label">Active Cages</div>
+            <div class="stat-value">18</div>
+            <div class="stat-delta neu">Rooms 1 &amp; 2</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alerts + Upcoming -->
+      <div class="row g-4 mb-4">
+
+        <div class="col-12 col-xl-6 fade-in d5">
+          <div class="section-header">
+            <div class="section-title">Active Alerts</div>
+            <a href="#" class="section-link">View all</a>
+          </div>
+          <div class="d-flex flex-column gap-2">
+
+            <div class="alert-card danger">
+              <div class="alert-icon-wrap danger">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><line x1="10" y1="6" x2="10" y2="11"/><circle cx="10" cy="13.5" r=".8" fill="currentColor" stroke="none"/></svg>
+              </div>
+              <div class="alert-body">
+                <div class="alert-title">Weaning overdue</div>
+                <div class="alert-desc">Litter in cage <code>Tom9</code> &mdash; <code>T22</code> × <code>T23</code> &mdash; born Oct 10, was due Oct 31</div>
+              </div>
+              <div class="alert-meta">
+                <span class="badge-pill badge-danger">Overdue</span>
+                <span>5 pups</span>
+              </div>
+            </div>
+
+            <div class="alert-card warn">
+              <div class="alert-icon-wrap warn">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 2.5L2 17.5h16L10 2.5z"/><line x1="10" y1="9" x2="10" y2="13"/><circle cx="10" cy="15.5" r=".7" fill="currentColor" stroke="none"/></svg>
+              </div>
+              <div class="alert-body">
+                <div class="alert-title">Aging breeder</div>
+                <div class="alert-desc"><code>T5</code> (male, tdTomato VatCre) in mating since Jun 29 — ~9 months old, review recommended</div>
+              </div>
+              <div class="alert-meta">
+                <span class="badge-pill badge-warn">Review</span>
+                <span>Mating #1</span>
+              </div>
+            </div>
+
+            <div class="alert-card warn">
+              <div class="alert-icon-wrap warn">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 2.5L2 17.5h16L10 2.5z"/><line x1="10" y1="9" x2="10" y2="13"/><circle cx="10" cy="15.5" r=".7" fill="currentColor" stroke="none"/></svg>
+              </div>
+              <div class="alert-body">
+                <div class="alert-title">Genotype not recorded</div>
+                <div class="alert-desc">4 animals (<code>T39</code>, <code>T40</code>, <code>T41</code>, <code>T42</code>) weaned Aug 23 — genotyping results missing</div>
+              </div>
+              <div class="alert-meta">
+                <span class="badge-pill badge-warn">Action needed</span>
+                <span>4 animals</span>
+              </div>
+            </div>
+
+            <div class="alert-card info">
+              <div class="alert-icon-wrap info">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><line x1="10" y1="9" x2="10" y2="14"/><circle cx="10" cy="6.5" r=".7" fill="currentColor" stroke="none"/></svg>
+              </div>
+              <div class="alert-body">
+                <div class="alert-title">Mating #3 disbanded</div>
+                <div class="alert-desc"><code>T30</code> × <code>T31</code> separated Aug 25 — no litter was recorded during this pairing</div>
+              </div>
+              <div class="alert-meta">
+                <span class="badge-pill badge-info">Info</span>
+                <span>Aug 25</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="col-12 col-xl-6 fade-in d6">
+          <div class="section-header">
+            <div class="section-title">Upcoming Events</div>
+            <a href="#" class="section-link">Calendar view</a>
+          </div>
+          <div class="table-card">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Event</th>
+                  <th>Animals / Litter</th>
+                  <th>Cage</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="mono" style="color:var(--danger);font-weight:600">Oct 31</span></td>
+                  <td><span class="badge-pill badge-danger">Wean</span></td>
+                  <td>5 pups · Mating #2</td>
+                  <td><span class="tag">Tom9</span></td>
+                </tr>
+                <tr>
+                  <td><span class="mono">Nov 10</span></td>
+                  <td><span class="badge-pill badge-info">Breeding check</span></td>
+                  <td><span class="tag">T22</span> × <span class="tag">T23</span></td>
+                  <td><span class="tag">Tom9</span></td>
+                </tr>
+                <tr>
+                  <td><span class="mono">Nov 15</span></td>
+                  <td><span class="badge-pill badge-blue">Age check</span></td>
+                  <td>NSG cohort C45–C54</td>
+                  <td><span class="tag">BL5</span> <span class="tag">BL6</span></td>
+                </tr>
+                <tr>
+                  <td><span class="mono">Nov 22</span></td>
+                  <td><span class="badge-pill badge-info">Expected litter</span></td>
+                  <td>Mating #1 · <span class="tag">T5</span> × <span class="tag">T12</span></td>
+                  <td><span class="tag">Tom2</span></td>
+                </tr>
+                <tr>
+                  <td><span class="mono">Dec 1</span></td>
+                  <td><span class="badge-pill badge-blue">Protocol end</span></td>
+                  <td>P103 review</td>
+                  <td>All cages</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Colony glance + Quick actions -->
+      <div class="row g-4">
+
+        <div class="col-12 col-lg-5 fade-in d5">
+          <div class="section-header">
+            <div class="section-title">Colony at a Glance</div>
+          </div>
+          <div class="glance-card">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span style="font-size:12px;color:var(--text-muted)">tdTomato VatCre</span>
+              <span style="font-size:12px;font-weight:600;font-family:'DM Mono',monospace">60 animals</span>
+            </div>
+            <div class="mini-progress"><div class="mini-progress-fill" style="width:58%"></div></div>
+
+            <div class="d-flex justify-content-between align-items-center mb-1 mt-3">
+              <span style="font-size:12px;color:var(--text-muted)">NSG</span>
+              <span style="font-size:12px;font-weight:600;font-family:'DM Mono',monospace">44 animals</span>
+            </div>
+            <div class="mini-progress" style="background:#e3e8e5"><div class="mini-progress-fill" style="width:42%;background:#2e7fc7"></div></div>
+
+            <hr style="border-color:var(--border);margin:18px 0">
+
+            <div class="row g-0 text-center">
+              <div class="col-4" style="border-right:1px solid var(--border)">
+                <div style="font-size:22px;font-weight:600;color:var(--brand)">75</div>
+                <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em">Stock</div>
+              </div>
+              <div class="col-4" style="border-right:1px solid var(--border)">
+                <div style="font-size:22px;font-weight:600;color:#2e7fc7">16</div>
+                <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em">Mating</div>
+              </div>
+              <div class="col-4">
+                <div style="font-size:22px;font-weight:600;color:var(--warn)">8</div>
+                <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em">Pups</div>
+              </div>
+            </div>
+
+            <hr style="border-color:var(--border);margin:18px 0">
+
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span style="font-size:12px;color:var(--text-muted)">Breeding success rate</span>
+              <span style="font-size:12px;font-weight:600;color:var(--brand)">80%</span>
+            </div>
+            <div class="mini-progress"><div class="mini-progress-fill" style="width:80%"></div></div>
+
+            <div class="d-flex justify-content-between align-items-center mb-1 mt-3">
+              <span style="font-size:12px;color:var(--text-muted)">Avg litter size</span>
+              <span style="font-size:12px;font-weight:600;font-family:'DM Mono',monospace">6.2 pups</span>
+            </div>
+            <div class="mini-progress"><div class="mini-progress-fill" style="width:62%"></div></div>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-7 fade-in d6">
+          <div class="section-header">
+            <div class="section-title">Quick Actions</div>
+          </div>
+          <div class="row g-2">
+            <div class="col-6">
+              <a href="animals.html" class="quick-card">
+                <div class="quick-card-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="6" r="3.5"/><path d="M3 18c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg></div>
+                <div><div class="quick-card-text">Add Animal</div><div class="quick-card-sub">Register a new mouse</div></div>
+              </a>
+            </div>
+            <div class="col-6">
+              <a href="matings.html" class="quick-card">
+                <div class="quick-card-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6.5" cy="7" r="3"/><circle cx="13.5" cy="7" r="3"/><path d="M1.5 17c0-2.8 2.2-5 5-5"/><path d="M18.5 17c0-2.8-2.2-5-5-5"/><line x1="10" y1="12" x2="10" y2="17"/><line x1="8" y1="15" x2="12" y2="15"/></svg></div>
+                <div><div class="quick-card-text">Set Up Mating</div><div class="quick-card-sub">Pair or trio breeding</div></div>
+              </a>
+            </div>
+            <div class="col-6">
+              <a href="litters.html" class="quick-card">
+                <div class="quick-card-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="11" r="2.5"/><circle cx="10" cy="8" r="2.5"/><circle cx="15" cy="11" r="2.5"/></svg></div>
+                <div><div class="quick-card-text">Record Litter</div><div class="quick-card-sub">Log new birth</div></div>
+              </a>
+            </div>
+            <div class="col-6">
+              <a href="#" class="quick-card">
+                <div class="quick-card-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 3v10M5 8l5 5 5-5"/><path d="M3 17h14"/></svg></div>
+                <div><div class="quick-card-text">Import Excel</div><div class="quick-card-sub">SoftMouse format supported</div></div>
+              </a>
+            </div>
+            <div class="col-6">
+              <a href="reports.html" class="quick-card">
+                <div class="quick-card-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polyline points="3,15 7,9 10,12 13,6 17,9"/></svg></div>
+                <div><div class="quick-card-text">View Reports</div><div class="quick-card-sub">Colony analytics</div></div>
+              </a>
+            </div>
+            <div class="col-6">
+              <a href="cages.html" class="quick-card">
+                <div class="quick-card-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="14" height="14" rx="1.5"/><line x1="8" y1="3" x2="8" y2="17"/><line x1="12" y1="3" x2="12" y2="17"/><line x1="3" y1="9" x2="17" y2="9"/></svg></div>
+                <div><div class="quick-card-text">Manage Cages</div><div class="quick-card-sub">Rooms, occupancy</div></div>
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

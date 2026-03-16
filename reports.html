@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ColonyOS — Reports</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root{--brand:#1a7a5e;--brand-dark:#135c47;--brand-light:#e8f5f1;--brand-mid:#2da882;--sidebar-bg:#0f1f1a;--sidebar-text:#8fb8ad;--sidebar-active-bg:#1a3530;--sidebar-active-text:#4dd4a8;--body-bg:#f5f7f6;--card-bg:#ffffff;--border:#e2e8e5;--text-muted:#7a8f89;--text-main:#1a2e28;--danger:#c94b3a;--danger-bg:#fdf1ef;--warn:#c47d1a;--warn-bg:#fdf5e8;--blue:#2e7fc7;--blue-bg:#e8f0fb;--radius:10px;--radius-lg:14px;--shadow-sm:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);--shadow:0 4px 12px rgba(0,0,0,.07),0 1px 3px rgba(0,0,0,.05)}
+    *,*::before,*::after{box-sizing:border-box}
+    body{font-family:'DM Sans',sans-serif;background:var(--body-bg);color:var(--text-main);min-height:100vh;display:flex;margin:0;font-size:14px}
+
+    /* ── Sidebar ── */
+    .sidebar{width:230px;min-height:100vh;background:var(--sidebar-bg);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100;overflow-y:auto}
+    .sidebar-brand{padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:11px;text-decoration:none}
+    .brand-logo{width:34px;height:34px;background:var(--brand);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .brand-logo svg{width:19px;height:19px;fill:white}
+    .brand-name{color:#fff;font-weight:600;font-size:15px;line-height:1.2}
+    .brand-tag{color:var(--sidebar-text);font-size:11px}
+    .sidebar-section{padding:18px 20px 6px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.25);font-weight:500}
+    .nav-link{display:flex;align-items:center;gap:10px;padding:9px 20px;color:var(--sidebar-text);font-size:13.5px;font-weight:400;border-radius:0;transition:all .15s;text-decoration:none;position:relative}
+    .nav-link svg{width:16px;height:16px;opacity:.7;flex-shrink:0}
+    .nav-link:hover{color:#fff;background:rgba(255,255,255,.05)}
+    .nav-link.active{color:var(--sidebar-active-text);background:var(--sidebar-active-bg);font-weight:500}
+    .nav-link.active::before{content:'';position:absolute;left:0;top:4px;bottom:4px;width:3px;background:var(--brand-mid);border-radius:0 3px 3px 0}
+    .nav-link.active svg{opacity:1}
+    .nav-badge{margin-left:auto;background:var(--danger);color:white;font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;font-family:'DM Mono',monospace}
+    .sidebar-footer{margin-top:auto;padding:16px 20px;border-top:1px solid rgba(255,255,255,.06)}
+    .user-avatar{width:30px;height:30px;border-radius:50%;background:var(--brand);color:white;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .user-name{color:#fff;font-size:13px;font-weight:500}
+    .user-role{color:var(--sidebar-text);font-size:11px}
+
+    /* ── Layout ── */
+    .main-wrapper{margin-left:230px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+    .topbar{background:var(--card-bg);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+    .page-title{font-size:17px;font-weight:600;color:var(--text-main);margin:0}
+    .page-sub{font-size:12px;color:var(--text-muted);margin:1px 0 0}
+    .page-content{padding:24px 28px;flex:1}
+
+    /* ── Buttons ── */
+    .btn-outline-brand{border:1px solid var(--border);background:white;color:var(--text-main);font-size:13px;font-weight:500;padding:7px 14px;border-radius:var(--radius);cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .15s;font-family:'DM Sans',sans-serif}
+    .btn-outline-brand:hover{background:var(--body-bg)}
+    .btn-brand{border:none;background:var(--brand);color:white;font-size:13px;font-weight:500;padding:7px 15px;border-radius:var(--radius);cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .15s;font-family:'DM Sans',sans-serif}
+    .btn-brand:hover{background:var(--brand-dark)}
+    .btn-brand svg,.btn-outline-brand svg{width:14px;height:14px}
+
+    /* ── KPI strip ── */
+    .kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px}
+    .kpi-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden}
+    .kpi-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--radius-lg) var(--radius-lg) 0 0}
+    .kpi-green::after{background:var(--brand)}
+    .kpi-blue::after{background:var(--blue)}
+    .kpi-amber::after{background:#e8a020}
+    .kpi-red::after{background:var(--danger)}
+    .kpi-teal::after{background:#0891b2}
+    .kpi-label{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;font-weight:500;margin-bottom:8px}
+    .kpi-val{font-size:28px;font-weight:600;line-height:1;color:var(--text-main);margin-bottom:5px}
+    .kpi-sub{font-size:11px;font-weight:500}
+    .sub-green{color:var(--brand)}.sub-blue{color:var(--blue)}.sub-amber{color:var(--warn)}.sub-red{color:var(--danger)}.sub-gray{color:var(--text-muted)}
+
+    /* ── Chart cards ── */
+    .chart-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px 22px;box-shadow:var(--shadow-sm)}
+    .chart-title{font-size:14px;font-weight:600;color:var(--text-main);margin-bottom:4px}
+    .chart-sub{font-size:12px;color:var(--text-muted);margin-bottom:18px}
+    .chart-wrap{position:relative}
+
+    /* ── Progress rows ── */
+    .prog-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+    .prog-row:last-child{margin-bottom:0}
+    .prog-label{font-size:12px;color:var(--text-muted);width:130px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .prog-track{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+    .prog-fill{height:100%;border-radius:4px;transition:width .7s ease}
+    .prog-val{font-size:12px;font-weight:600;font-family:'DM Mono',monospace;color:var(--text-main);width:32px;text-align:right;flex-shrink:0}
+
+    /* ── Table ── */
+    .data-table{width:100%;border-collapse:collapse;font-size:13px}
+    .data-table thead th{background:var(--body-bg);color:var(--text-muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;padding:10px 14px;border-bottom:1px solid var(--border)}
+    .data-table tbody td{padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+    .data-table tbody tr:last-child td{border-bottom:none}
+    .data-table tbody tr:hover td{background:var(--body-bg)}
+
+    /* ── Badges & tags ── */
+    .badge-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500}
+    .b-stock{background:var(--brand-light);color:#085041}
+    .b-mating{background:var(--blue-bg);color:#1a5fa0}
+    .b-ended{background:#f5f5f4;color:#5a5a58}
+    .b-pup{background:var(--warn-bg);color:#8a5200}
+    .b-pass{background:var(--brand-light);color:#085041}
+    .b-warn{background:var(--warn-bg);color:#8a5200}
+    .b-fail{background:var(--danger-bg);color:var(--danger)}
+    .dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+    .dot-green{background:var(--brand)}.dot-blue{background:var(--blue)}.dot-amber{background:#e8a020}.dot-gray{background:#bbb}
+    .tg{font-family:'DM Mono',monospace;font-size:11.5px;background:var(--body-bg);border:1px solid var(--border);color:var(--text-main);padding:2px 7px;border-radius:5px;display:inline-block}
+
+    /* ── Export section ── */
+    .export-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px 22px;box-shadow:var(--shadow-sm)}
+    .export-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
+    .export-row:last-child{border-bottom:none}
+    .export-label{font-size:13px;font-weight:500;color:var(--text-main)}
+    .export-desc{font-size:11px;color:var(--text-muted);margin-top:2px}
+    .btn-export{border:1px solid var(--border);background:white;color:var(--text-main);font-size:12px;font-weight:500;padding:6px 12px;border-radius:var(--radius);cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .15s;font-family:'DM Sans',sans-serif;white-space:nowrap}
+    .btn-export:hover{background:var(--body-bg)}
+    .btn-export svg{width:13px;height:13px;flex-shrink:0}
+    .btn-export.primary{background:var(--brand);color:white;border-color:var(--brand)}
+    .btn-export.primary:hover{background:var(--brand-dark)}
+
+    /* ── Section titles ── */
+    .sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;margin-top:6px}
+    .sec-title{font-size:14px;font-weight:600;color:var(--text-main)}
+    .sec-meta{font-size:12px;color:var(--text-muted)}
+
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    .fi{animation:fadeInUp .3s ease both}
+    .d1{animation-delay:.05s}.d2{animation-delay:.1s}.d3{animation-delay:.15s}.d4{animation-delay:.2s}.d5{animation-delay:.25s}
+
+    @media(max-width:1200px){.kpi-grid{grid-template-columns:repeat(3,1fr)}}
+    @media(max-width:991px){
+      .sidebar{width:60px}
+      .brand-name,.brand-tag,.sidebar-section,.nav-link span,.nav-badge,.user-name,.user-role{display:none}
+      .main-wrapper{margin-left:60px}
+      .nav-link{justify-content:center;padding:12px}
+      .kpi-grid{grid-template-columns:1fr 1fr}
+    }
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <a href="index.html" class="sidebar-brand">
+    <div class="brand-logo"><svg viewBox="0 0 20 20"><circle cx="10" cy="7" r="4"/><path d="M3 18c0-3.9 3.1-7 7-7s7 3.1 7 7" stroke="white" stroke-width="1.5" fill="none"/><path d="M14 4.5c.9-.6 1.9-.5 2.3 0" stroke="white" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M6 4.5c-.9-.6-1.9-.5-2.3 0" stroke="white" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg></div>
+    <div><div class="brand-name">ColonyOS</div><div class="brand-tag">Mouse Colony Mgmt</div></div>
+  </a>
+  <div class="sidebar-section">Core</div>
+  <a href="index.html" class="nav-link"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="3" width="6" height="6" rx="1.2"/><rect x="11" y="3" width="6" height="6" rx="1.2"/><rect x="3" y="11" width="6" height="6" rx="1.2"/><rect x="11" y="11" width="6" height="6" rx="1.2"/></svg><span>Dashboard</span><span class="nav-badge">3</span></a>
+  <a href="animals.html" class="nav-link"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="6" r="3.5"/><path d="M3 18c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg><span>Animals</span></a>
+  <a href="matings.html" class="nav-link"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6.5" cy="7" r="3"/><circle cx="13.5" cy="7" r="3"/><path d="M1.5 17c0-2.8 2.2-5 5-5"/><path d="M18.5 17c0-2.8-2.2-5-5-5"/><line x1="10" y1="12" x2="10" y2="17"/><line x1="8" y1="15" x2="12" y2="15"/></svg><span>Matings</span></a>
+  <a href="litters.html" class="nav-link"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="5" cy="11" r="2.5"/><circle cx="10" cy="8" r="2.5"/><circle cx="15" cy="11" r="2.5"/><circle cx="7.5" cy="15.5" r="2"/><circle cx="12.5" cy="15.5" r="2"/></svg><span>Litters</span></a>
+  <a href="cages.html" class="nav-link"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="3" width="14" height="14" rx="1.5"/><line x1="8" y1="3" x2="8" y2="17"/><line x1="12" y1="3" x2="12" y2="17"/><line x1="3" y1="9" x2="17" y2="9"/><line x1="3" y1="13" x2="17" y2="13"/></svg><span>Cages</span></a>
+  <div class="sidebar-section">Analysis</div>
+  <a href="reports.html" class="nav-link active"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><polyline points="3,15 7,9 10,12 13,6 17,9"/><line x1="3" y1="17" x2="17" y2="17"/></svg><span>Reports</span></a>
+  <div class="sidebar-footer">
+    <div class="d-flex align-items-center gap-2">
+      <div class="user-avatar">JB</div>
+      <div><div class="user-name">J. Bro</div><div class="user-role">Lab Admin</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main-wrapper">
+  <header class="topbar">
+    <div>
+      <h1 class="page-title">Reports &amp; Analytics</h1>
+      <p class="page-sub">Colony summary · Protocol P103 · As of March 15, 2026</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <button class="btn-outline-brand">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="14" height="10" rx="1.5"/><line x1="7" y1="17" x2="13" y2="17"/><line x1="10" y1="13" x2="10" y2="17"/></svg>
+        Print Report
+      </button>
+      <button class="btn-brand">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 3v10M5 8l5 5 5-5"/><path d="M3 17h14"/></svg>
+        Export All
+      </button>
+    </div>
+  </header>
+
+  <main class="page-content">
+
+    <!-- KPI strip -->
+    <div class="kpi-grid fi d1">
+      <div class="kpi-card kpi-green">
+        <div class="kpi-label">Total Animals</div>
+        <div class="kpi-val">58</div>
+        <div class="kpi-sub sub-green">↑ +5 this month</div>
+      </div>
+      <div class="kpi-card kpi-blue">
+        <div class="kpi-label">Active Matings</div>
+        <div class="kpi-val">4</div>
+        <div class="kpi-sub sub-blue">1 with nursing litter</div>
+      </div>
+      <div class="kpi-card kpi-teal">
+        <div class="kpi-label">Breeding Success</div>
+        <div class="kpi-val">80<span style="font-size:18px;font-weight:400">%</span></div>
+        <div class="kpi-sub sub-gray">4 of 5 matings yielded litters</div>
+      </div>
+      <div class="kpi-card kpi-amber">
+        <div class="kpi-label">Avg Litter Size</div>
+        <div class="kpi-val">6.2</div>
+        <div class="kpi-sub sub-amber">5 litters recorded</div>
+      </div>
+      <div class="kpi-card kpi-red">
+        <div class="kpi-label">Actions Needed</div>
+        <div class="kpi-val">3</div>
+        <div class="kpi-sub sub-red">Wean · Geno · Breeder</div>
+      </div>
+    </div>
+
+    <!-- Row 1: Colony composition + Strain breakdown -->
+    <div class="row g-4 mb-4">
+
+      <div class="col-12 col-lg-5 fi d2">
+        <div class="chart-card" style="height:100%">
+          <div class="chart-title">Colony Composition</div>
+          <div class="chart-sub">Animals by state</div>
+          <div class="chart-wrap" style="height:220px;display:flex;align-items:center;justify-content:center">
+            <canvas id="chart-donut"></canvas>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;justify-content:center">
+            <div style="display:flex;align-items:center;gap:5px;font-size:12px"><div style="width:10px;height:10px;border-radius:50%;background:#1a7a5e;flex-shrink:0"></div>Stock (47)</div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:12px"><div style="width:10px;height:10px;border-radius:50%;background:#2e7fc7;flex-shrink:0"></div>Mating (8)</div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:12px"><div style="width:10px;height:10px;border-radius:50%;background:#e8a020;flex-shrink:0"></div>Pup (5)</div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:12px"><div style="width:10px;height:10px;border-radius:50%;background:#b0b0a8;flex-shrink:0"></div>Ended (3)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-7 fi d2">
+        <div class="chart-card" style="height:100%">
+          <div class="chart-title">Colony Growth Over Time</div>
+          <div class="chart-sub">Active animals by month (2024–2026)</div>
+          <div class="chart-wrap" style="height:240px">
+            <canvas id="chart-growth"></canvas>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Row 2: Strain breakdown + Breeding performance -->
+    <div class="row g-4 mb-4">
+
+      <div class="col-12 col-lg-4 fi d3">
+        <div class="chart-card" style="height:100%">
+          <div class="chart-title">Animals by Strain</div>
+          <div class="chart-sub">Current active colony</div>
+          <div style="margin-top:6px">
+            <div class="prog-row">
+              <span class="prog-label">tdTomato VatCre</span>
+              <div class="prog-track"><div class="prog-fill" style="width:60%;background:var(--brand)"></div></div>
+              <span class="prog-val">35</span>
+            </div>
+            <div class="prog-row">
+              <span class="prog-label">NSG</span>
+              <div class="prog-track"><div class="prog-fill" style="width:40%;background:#2e7fc7"></div></div>
+              <span class="prog-val">23</span>
+            </div>
+          </div>
+          <hr style="border-color:var(--border);margin:16px 0">
+          <div class="chart-title" style="margin-bottom:4px">Sex Ratio</div>
+          <div class="chart-sub" style="margin-bottom:10px">Across all active animals</div>
+          <div class="prog-row">
+            <span class="prog-label">♂ Male</span>
+            <div class="prog-track"><div class="prog-fill" style="width:52%;background:#93c5fd"></div></div>
+            <span class="prog-val">30</span>
+          </div>
+          <div class="prog-row">
+            <span class="prog-label">♀ Female</span>
+            <div class="prog-track"><div class="prog-fill" style="width:48%;background:#f9a8d4"></div></div>
+            <span class="prog-val">28</span>
+          </div>
+          <hr style="border-color:var(--border);margin:16px 0">
+          <div class="chart-title" style="margin-bottom:4px">Cage Utilisation</div>
+          <div class="chart-sub" style="margin-bottom:10px">18 active cages, capacity 5</div>
+          <div class="prog-row">
+            <span class="prog-label">≥80% full</span>
+            <div class="prog-track"><div class="prog-fill" style="width:44%;background:var(--danger)"></div></div>
+            <span class="prog-val">8</span>
+          </div>
+          <div class="prog-row">
+            <span class="prog-label">40–79% full</span>
+            <div class="prog-track"><div class="prog-fill" style="width:44%;background:#e8a020"></div></div>
+            <span class="prog-val">8</span>
+          </div>
+          <div class="prog-row">
+            <span class="prog-label">&lt;40% / empty</span>
+            <div class="prog-track"><div class="prog-fill" style="width:11%;background:var(--brand)"></div></div>
+            <span class="prog-val">2</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-8 fi d3">
+        <div class="chart-card" style="height:100%">
+          <div class="chart-title">Breeding Performance</div>
+          <div class="chart-sub">Mating history — litter counts and pup yields</div>
+          <div class="chart-wrap" style="height:200px">
+            <canvas id="chart-breeding"></canvas>
+          </div>
+          <hr style="border-color:var(--border);margin:16px 0">
+          <div class="sec-header" style="margin-bottom:10px">
+            <div class="sec-title" style="font-size:13px">Mating Summary</div>
+          </div>
+          <table class="data-table">
+            <thead><tr>
+              <th>Mating</th><th>Strain</th><th>Pair</th><th>Litters</th><th>Pups</th><th>Status</th>
+            </tr></thead>
+            <tbody>
+              <tr><td><span class="tg">#1</span></td><td style="font-size:12px">tdTomato VatCre</td><td style="font-size:12px;font-family:'DM Mono',monospace">T5 × T12</td><td style="font-family:'DM Mono',monospace;font-size:13px;font-weight:600">1</td><td style="font-family:'DM Mono',monospace;font-size:13px;font-weight:600">8</td><td><span class="badge-pill b-stock"><span class="dot dot-green"></span>Active</span></td></tr>
+              <tr><td><span class="tg">#2</span></td><td style="font-size:12px">tdTomato VatCre</td><td style="font-size:12px;font-family:'DM Mono',monospace">T22 × T23</td><td style="font-family:'DM Mono',monospace;font-size:13px;font-weight:600">1</td><td style="font-family:'DM Mono',monospace;font-size:13px;font-weight:600">5</td><td><span class="badge-pill b-pup"><span class="dot dot-amber"></span>Nursing</span></td></tr>
+              <tr><td><span class="tg">#3</span></td><td style="font-size:12px">tdTomato VatCre</td><td style="font-size:12px;font-family:'DM Mono',monospace">T30 × T31</td><td style="font-family:'DM Mono',monospace;font-size:13px;font-weight:600;color:var(--text-muted)">0</td><td style="font-family:'DM Mono',monospace;font-size:13px;font-weight:600;color:var(--text-muted)">0</td><td><span class="badge-pill b-ended"><span class="dot dot-gray"></span>Disbanded</span></td></tr>
+              <tr><td><span class="tg">#4</span></td><td style="font-size:12px">NSG</td><td style="font-size:12px;font-family:'DM Mono',monospace">C25 × C24</td><td style="font-family:'DM Mono',monospace;font-size:13px;font-weight:600">2</td><td style="font-family:'DM Mono',monospace;font-size:13px;font-weight:600">12</td><td><span class="badge-pill b-stock"><span class="dot dot-green"></span>Active</span></td></tr>
+              <tr><td><span class="tg">#5</span></td><td style="font-size:12px">NSG</td><td style="font-size:12px;font-family:'DM Mono',monospace">C26 × C28</td><td style="font-family:'DM Mono',monospace;font-size:13px;font-weight:600">1</td><td style="font-family:'DM Mono',monospace;font-size:13px;font-weight:600">6</td><td><span class="badge-pill b-stock"><span class="dot dot-green"></span>Active</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Row 3: Genotype table + Export -->
+    <div class="row g-4 mb-4">
+
+      <div class="col-12 col-lg-7 fi d4">
+        <div class="chart-card">
+          <div class="sec-header">
+            <div>
+              <div class="chart-title">Genotype Distribution</div>
+              <div class="chart-sub">tdTomato VatCre colony — allele frequencies</div>
+            </div>
+          </div>
+          <div class="chart-wrap" style="height:180px">
+            <canvas id="chart-geno"></canvas>
+          </div>
+          <hr style="border-color:var(--border);margin:16px 0">
+          <table class="data-table">
+            <thead><tr><th>Genotype</th><th>Count</th><th>% of typed</th><th>Animals</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><span style="font-family:'DM Mono',monospace;font-size:12px;font-weight:600">tdTom +/+ · VatCre +</span></td>
+                <td style="font-family:'DM Mono',monospace;font-size:13px;font-weight:600">6</td>
+                <td><div style="display:flex;align-items:center;gap:8px"><div style="width:60px;height:5px;background:var(--border);border-radius:3px;overflow:hidden"><div style="height:100%;width:40%;background:var(--brand);border-radius:3px"></div></div><span style="font-size:12px;color:var(--text-muted)">40%</span></div></td>
+                <td style="font-size:11px;color:var(--text-muted);font-family:'DM Mono',monospace">T10, T11, T12, T13…</td>
+              </tr>
+              <tr>
+                <td><span style="font-family:'DM Mono',monospace;font-size:12px;font-weight:600">tdTom +/- · VatCre -</span></td>
+                <td style="font-family:'DM Mono',monospace;font-size:13px;font-weight:600">5</td>
+                <td><div style="display:flex;align-items:center;gap:8px"><div style="width:60px;height:5px;background:var(--border);border-radius:3px;overflow:hidden"><div style="height:100%;width:33%;background:#2e7fc7;border-radius:3px"></div></div><span style="font-size:12px;color:var(--text-muted)">33%</span></div></td>
+                <td style="font-size:11px;color:var(--text-muted);font-family:'DM Mono',monospace">T5, T6, T7, T9, T14…</td>
+              </tr>
+              <tr>
+                <td><span style="font-family:'DM Mono',monospace;font-size:12px;font-weight:600">tdTom +/+ · VatCre -</span></td>
+                <td style="font-family:'DM Mono',monospace;font-size:13px;font-weight:600">2</td>
+                <td><div style="display:flex;align-items:center;gap:8px"><div style="width:60px;height:5px;background:var(--border);border-radius:3px;overflow:hidden"><div style="height:100%;width:13%;background:#0891b2;border-radius:3px"></div></div><span style="font-size:12px;color:var(--text-muted)">13%</span></div></td>
+                <td style="font-size:11px;color:var(--text-muted);font-family:'DM Mono',monospace">T22, T23</td>
+              </tr>
+              <tr>
+                <td><span style="font-family:'DM Mono',monospace;font-size:12px;font-weight:600">WT</span></td>
+                <td style="font-family:'DM Mono',monospace;font-size:13px;font-weight:600">2</td>
+                <td><div style="display:flex;align-items:center;gap:8px"><div style="width:60px;height:5px;background:var(--border);border-radius:3px;overflow:hidden"><div style="height:100%;width:13%;background:#b0b0a8;border-radius:3px"></div></div><span style="font-size:12px;color:var(--text-muted)">13%</span></div></td>
+                <td style="font-size:11px;color:var(--text-muted);font-family:'DM Mono',monospace">T24, T25</td>
+              </tr>
+              <tr>
+                <td><span style="font-family:'DM Mono',monospace;font-size:12px;font-weight:600;color:var(--warn)">⚠ Not recorded</span></td>
+                <td style="font-family:'DM Mono',monospace;font-size:13px;font-weight:600;color:var(--warn)">8</td>
+                <td><div style="display:flex;align-items:center;gap:8px"><div style="width:60px;height:5px;background:var(--border);border-radius:3px;overflow:hidden"><div style="height:100%;width:35%;background:#e8a020;border-radius:3px"></div></div><span style="font-size:12px;color:var(--warn)">pending</span></div></td>
+                <td style="font-size:11px;color:var(--text-muted);font-family:'DM Mono',monospace">T39–T46 (L001 pups)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-5 fi d4">
+        <div class="export-card">
+          <div class="sec-header" style="margin-bottom:4px">
+            <div>
+              <div class="chart-title">Data Export</div>
+              <div class="chart-sub">Download colony data in standard formats</div>
+            </div>
+          </div>
+          <div class="export-row">
+            <div>
+              <div class="export-label">Animals — full record</div>
+              <div class="export-desc">All 58 animals · 41 fields · CSV</div>
+            </div>
+            <button class="btn-export primary">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 3v10M5 8l5 5 5-5"/><path d="M3 17h14"/></svg>
+              Export CSV
+            </button>
+          </div>
+          <div class="export-row">
+            <div>
+              <div class="export-label">Matings &amp; Litters</div>
+              <div class="export-desc">5 matings · 5 litters · CSV</div>
+            </div>
+            <button class="btn-export">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 3v10M5 8l5 5 5-5"/><path d="M3 17h14"/></svg>
+              Export CSV
+            </button>
+          </div>
+          <div class="export-row">
+            <div>
+              <div class="export-label">SoftMouse.NET format</div>
+              <div class="export-desc">Compatible import template · XLSX</div>
+            </div>
+            <button class="btn-export">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 3v10M5 8l5 5 5-5"/><path d="M3 17h14"/></svg>
+              Export XLSX
+            </button>
+          </div>
+          <div class="export-row">
+            <div>
+              <div class="export-label">Genotype summary</div>
+              <div class="export-desc">All recorded genotypes · CSV</div>
+            </div>
+            <button class="btn-export">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 3v10M5 8l5 5 5-5"/><path d="M3 17h14"/></svg>
+              Export CSV
+            </button>
+          </div>
+          <div class="export-row">
+            <div>
+              <div class="export-label">Cage occupancy report</div>
+              <div class="export-desc">18 cages · current state · CSV</div>
+            </div>
+            <button class="btn-export">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 3v10M5 8l5 5 5-5"/><path d="M3 17h14"/></svg>
+              Export CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- Action items -->
+        <div class="export-card" style="margin-top:14px">
+          <div class="sec-header" style="margin-bottom:4px">
+            <div>
+              <div class="chart-title">Outstanding Action Items</div>
+              <div class="chart-sub">Items requiring attention</div>
+            </div>
+          </div>
+          <div class="export-row" style="padding:10px 0">
+            <div>
+              <div class="export-label" style="font-size:12px">Wean litter L002 (Tom9)</div>
+              <div class="export-desc">5 pups · due Oct 31 · OVERDUE</div>
+            </div>
+            <span class="badge-pill b-fail">Overdue</span>
+          </div>
+          <div class="export-row" style="padding:10px 0">
+            <div>
+              <div class="export-label" style="font-size:12px">Record genotypes for T39–T46</div>
+              <div class="export-desc">8 pups from L001 · weaned Aug 23</div>
+            </div>
+            <span class="badge-pill b-warn">Pending</span>
+          </div>
+          <div class="export-row" style="padding:10px 0">
+            <div>
+              <div class="export-label" style="font-size:12px">Review aging breeder T5</div>
+              <div class="export-desc">In mating since Jun 29 · ~9 months</div>
+            </div>
+            <span class="badge-pill b-warn">Review</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const FONT = "'DM Sans', sans-serif";
+const MUTED = '#7a8f89';
+const BORDER = '#e2e8e5';
+
+Chart.defaults.font.family = FONT;
+Chart.defaults.color = MUTED;
+
+// ── Donut: colony composition ──
+new Chart(document.getElementById('chart-donut'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Stock','Mating','Pup','Ended'],
+    datasets: [{
+      data: [47, 8, 5, 3],
+      backgroundColor: ['#1a7a5e','#2e7fc7','#e8a020','#b0b0a8'],
+      borderWidth: 0,
+      hoverOffset: 6
+    }]
+  },
+  options: {
+    cutout: '68%',
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => ` ${ctx.label}: ${ctx.raw} animals (${Math.round(ctx.raw/63*100)}%)`
+        }
+      }
+    },
+    responsive: true,
+    maintainAspectRatio: true
+  }
+});
+
+// ── Line: colony growth ──
+new Chart(document.getElementById('chart-growth'), {
+  type: 'line',
+  data: {
+    labels: ['Mar 24','Apr 24','May 24','Jun 24','Jul 24','Aug 24','Sep 24','Oct 24','Nov 24','Dec 24','Jan 25','Mar 25','Jun 25','Sep 25','Mar 26'],
+    datasets: [
+      {
+        label: 'tdTomato VatCre',
+        data: [4, 5, 22, 26, 32, 42, 42, 47, 47, 47, 47, 47, 35, 35, 35],
+        borderColor: '#1a7a5e',
+        backgroundColor: 'rgba(26,122,94,0.08)',
+        borderWidth: 2.5,
+        fill: true,
+        tension: 0.4,
+        pointRadius: 3,
+        pointHoverRadius: 5,
+        pointBackgroundColor: '#1a7a5e'
+      },
+      {
+        label: 'NSG',
+        data: [0, 0, 0, 2, 8, 14, 20, 20, 20, 20, 20, 23, 23, 23, 23],
+        borderColor: '#2e7fc7',
+        backgroundColor: 'rgba(46,127,199,0.07)',
+        borderWidth: 2.5,
+        fill: true,
+        tension: 0.4,
+        pointRadius: 3,
+        pointHoverRadius: 5,
+        pointBackgroundColor: '#2e7fc7'
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: { boxWidth: 10, boxHeight: 10, borderRadius: 5, useBorderRadius: true, padding: 16, font: { size: 12 } }
+      }
+    },
+    scales: {
+      x: { grid: { color: BORDER, drawTicks: false }, ticks: { font: { size: 10 }, maxRotation: 0 }, border: { display: false } },
+      y: { grid: { color: BORDER, drawTicks: false }, ticks: { font: { size: 11 } }, border: { display: false }, beginAtZero: true }
+    }
+  }
+});
+
+// ── Bar: breeding performance ──
+new Chart(document.getElementById('chart-breeding'), {
+  type: 'bar',
+  data: {
+    labels: ['Mating #1\n(T5 × T12)','Mating #2\n(T22 × T23)','Mating #3\n(T30 × T31)','Mating #4\n(C25 × C24)','Mating #5\n(C26 × C28)'],
+    datasets: [
+      {
+        label: 'Litters',
+        data: [1, 1, 0, 2, 1],
+        backgroundColor: ['#1a7a5e','#e8a020','#b0b0a8','#1a7a5e','#1a7a5e'],
+        borderRadius: 5,
+        borderSkipped: false,
+        barPercentage: 0.45
+      },
+      {
+        label: 'Pups',
+        data: [8, 5, 0, 12, 6],
+        backgroundColor: ['rgba(26,122,94,.25)','rgba(232,160,32,.25)','rgba(176,176,168,.25)','rgba(26,122,94,.25)','rgba(26,122,94,.25)'],
+        borderRadius: 5,
+        borderSkipped: false,
+        barPercentage: 0.45
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: { boxWidth: 10, boxHeight: 10, borderRadius: 5, useBorderRadius: true, padding: 16, font: { size: 12 } }
+      }
+    },
+    scales: {
+      x: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 10 } } },
+      y: { grid: { color: BORDER, drawTicks: false }, border: { display: false }, beginAtZero: true, ticks: { stepSize: 2, font: { size: 11 } } }
+    }
+  }
+});
+
+// ── Bar: genotype ──
+new Chart(document.getElementById('chart-geno'), {
+  type: 'bar',
+  data: {
+    labels: ['+/+ VatCre+', '+/- VatCre-', '+/+ VatCre-', 'WT', 'Not recorded'],
+    datasets: [{
+      label: 'Animals',
+      data: [6, 5, 2, 2, 8],
+      backgroundColor: ['#1a7a5e','#2e7fc7','#0891b2','#b0b0a8','#e8a020'],
+      borderRadius: 5,
+      borderSkipped: false,
+      barPercentage: 0.6
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    indexAxis: 'y',
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: BORDER, drawTicks: false }, border: { display: false }, beginAtZero: true, ticks: { stepSize: 2, font: { size: 11 } } },
+      y: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 11 } } }
+    }
+  }
+});
+</script>
+</body>
+</html>

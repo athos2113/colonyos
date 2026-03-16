@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ColonyOS — Cages</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root{--brand:#1a7a5e;--brand-dark:#135c47;--brand-light:#e8f5f1;--brand-mid:#2da882;--sidebar-bg:#0f1f1a;--sidebar-text:#8fb8ad;--sidebar-active-bg:#1a3530;--sidebar-active-text:#4dd4a8;--body-bg:#f5f7f6;--card-bg:#ffffff;--border:#e2e8e5;--text-muted:#7a8f89;--text-main:#1a2e28;--danger:#c94b3a;--danger-bg:#fdf1ef;--warn:#c47d1a;--warn-bg:#fdf5e8;--blue:#2e7fc7;--blue-bg:#e8f0fb;--radius:10px;--radius-lg:14px;--shadow-sm:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);--shadow:0 4px 12px rgba(0,0,0,.07),0 1px 3px rgba(0,0,0,.05)}
+    *,*::before,*::after{box-sizing:border-box}
+    body{font-family:'DM Sans',sans-serif;background:var(--body-bg);color:var(--text-main);min-height:100vh;display:flex;margin:0;font-size:14px}
+
+    /* ── Sidebar ── */
+    .sidebar{width:230px;min-height:100vh;background:var(--sidebar-bg);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100;overflow-y:auto}
+    .sidebar-brand{padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:11px;text-decoration:none}
+    .brand-logo{width:34px;height:34px;background:var(--brand);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .brand-logo svg{width:19px;height:19px;fill:white}
+    .brand-name{color:#fff;font-weight:600;font-size:15px;line-height:1.2}
+    .brand-tag{color:var(--sidebar-text);font-size:11px}
+    .sidebar-section{padding:18px 20px 6px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.25);font-weight:500}
+    .nav-link{display:flex;align-items:center;gap:10px;padding:9px 20px;color:var(--sidebar-text);font-size:13.5px;font-weight:400;border-radius:0;transition:all .15s;text-decoration:none;position:relative}
+    .nav-link svg{width:16px;height:16px;opacity:.7;flex-shrink:0}
+    .nav-link:hover{color:#fff;background:rgba(255,255,255,.05)}
+    .nav-link.active{color:var(--sidebar-active-text);background:var(--sidebar-active-bg);font-weight:500}
+    .nav-link.active::before{content:'';position:absolute;left:0;top:4px;bottom:4px;width:3px;background:var(--brand-mid);border-radius:0 3px 3px 0}
+    .nav-link.active svg{opacity:1}
+    .nav-badge{margin-left:auto;background:var(--danger);color:white;font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;font-family:'DM Mono',monospace}
+    .sidebar-footer{margin-top:auto;padding:16px 20px;border-top:1px solid rgba(255,255,255,.06)}
+    .user-avatar{width:30px;height:30px;border-radius:50%;background:var(--brand);color:white;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .user-name{color:#fff;font-size:13px;font-weight:500}
+    .user-role{color:var(--sidebar-text);font-size:11px}
+
+    /* ── Layout ── */
+    .main-wrapper{margin-left:230px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+    .topbar{background:var(--card-bg);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+    .page-title{font-size:17px;font-weight:600;color:var(--text-main);margin:0}
+    .page-sub{font-size:12px;color:var(--text-muted);margin:1px 0 0}
+    .page-content{padding:24px 28px;flex:1}
+
+    /* ── Buttons ── */
+    .btn-outline-brand{border:1px solid var(--border);background:white;color:var(--text-main);font-size:13px;font-weight:500;padding:7px 14px;border-radius:var(--radius);cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .15s;font-family:'DM Sans',sans-serif}
+    .btn-outline-brand:hover{background:var(--body-bg)}
+    .btn-brand{border:none;background:var(--brand);color:white;font-size:13px;font-weight:500;padding:7px 15px;border-radius:var(--radius);cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .15s;font-family:'DM Sans',sans-serif}
+    .btn-brand:hover{background:var(--brand-dark)}
+    .btn-brand svg,.btn-outline-brand svg{width:14px;height:14px}
+
+    /* ── Stat strip ── */
+    .stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+    .stat-mini{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;box-shadow:var(--shadow-sm)}
+    .stat-mini-label{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;font-weight:500;margin-bottom:6px}
+    .stat-mini-val{font-size:26px;font-weight:600;color:var(--text-main);line-height:1}
+    .stat-mini-sub{font-size:11px;margin-top:5px;font-weight:500}
+    .sub-green{color:var(--brand)}.sub-amber{color:var(--warn)}.sub-red{color:var(--danger)}.sub-gray{color:var(--text-muted)}
+
+    /* ── Room tabs ── */
+    .room-tabs{display:flex;gap:6px;margin-bottom:20px}
+    .room-tab{padding:7px 16px;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--card-bg);color:var(--text-muted);transition:all .15s;font-family:'DM Sans',sans-serif}
+    .room-tab:hover{background:var(--body-bg);color:var(--text-main)}
+    .room-tab.active{background:var(--brand);color:white;border-color:var(--brand)}
+    .room-tab-count{font-size:11px;margin-left:5px;opacity:.75}
+
+    /* ── Filter bar ── */
+    .filter-bar{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:var(--shadow-sm);margin-bottom:18px}
+    .filter-bar input,.filter-bar select{border:1px solid var(--border);background:var(--body-bg);color:var(--text-main);font-size:13px;padding:7px 11px;border-radius:var(--radius);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .15s}
+    .filter-bar input:focus,.filter-bar select:focus{border-color:var(--brand-mid)}
+    .filter-bar input{width:190px}
+    .filter-divider{width:1px;height:22px;background:var(--border);margin:0 2px}
+    .filter-count{margin-left:auto;font-size:12px;color:var(--text-muted);font-family:'DM Mono',monospace;white-space:nowrap}
+
+    /* ── Cage grid ── */
+    .cage-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+
+    .cage-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);overflow:hidden;cursor:pointer;transition:box-shadow .18s,transform .18s;position:relative}
+    .cage-card:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+
+    /* occupancy stripe at top */
+    .cage-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--radius-lg) var(--radius-lg) 0 0}
+    .cage-card.occ-low::before{background:var(--brand)}
+    .cage-card.occ-mid::before{background:#e8a020}
+    .cage-card.occ-full::before{background:var(--danger)}
+    .cage-card.occ-empty::before{background:var(--border)}
+    .cage-card.inactive{opacity:.6}
+
+    .cc-head{padding:14px 16px 10px;display:flex;align-items:flex-start;justify-content:space-between}
+    .cc-id{font-family:'DM Mono',monospace;font-size:15px;font-weight:700;color:var(--text-main)}
+    .cc-room{font-size:11px;color:var(--text-muted);margin-top:2px}
+    .cc-type-badge{font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;background:var(--body-bg);color:var(--text-muted);border:1px solid var(--border);white-space:nowrap}
+    .cc-type-badge.mating{background:var(--blue-bg);color:var(--blue);border-color:#c0d9f5}
+    .cc-type-badge.nursing{background:var(--warn-bg);color:#8a5200;border-color:#f5d89e}
+    .cc-type-badge.stock{background:var(--brand-light);color:#085041;border-color:#b5ddd2}
+
+    .cc-strain{padding:0 16px 10px;font-size:12px;color:var(--text-muted)}
+
+    .cc-occ{padding:0 16px 14px}
+    .occ-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+    .occ-label{font-size:11px;color:var(--text-muted)}
+    .occ-num{font-family:'DM Mono',monospace;font-size:12px;font-weight:600;color:var(--text-main)}
+    .occ-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+    .occ-fill{height:100%;border-radius:3px;transition:width .5s ease}
+    .fill-green{background:var(--brand)}
+    .fill-amber{background:#e8a020}
+    .fill-red{background:var(--danger)}
+
+    .cc-footer{padding:10px 16px;border-top:1px solid var(--border);background:var(--body-bg);display:flex;align-items:center;justify-content:space-between}
+    .cc-animals{display:flex;gap:4px;flex-wrap:wrap;align-items:center;min-height:22px}
+    .animal-dot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;flex-shrink:0}
+    .ad-male{background:#dbeafe;color:#1a5fa0}
+    .ad-female{background:#fce7f3;color:#86196b}
+    .ad-unknown{background:var(--border);color:var(--text-muted)}
+    .ad-more{background:var(--body-bg);border:1px solid var(--border);color:var(--text-muted);font-size:9px}
+
+    /* ── Room section header ── */
+    .room-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;margin-top:8px}
+    .room-header-title{font-size:14px;font-weight:600;color:var(--text-main)}
+    .room-header-line{flex:1;height:1px;background:var(--border)}
+    .room-header-count{font-size:12px;color:var(--text-muted);white-space:nowrap}
+
+    /* ── Drawer ── */
+    .drawer-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:200}
+    .drawer-overlay.open{display:block}
+    .drawer{position:fixed;top:0;right:-500px;width:480px;height:100vh;background:var(--card-bg);z-index:201;box-shadow:-8px 0 32px rgba(0,0,0,.12);display:flex;flex-direction:column;transition:right .28s cubic-bezier(.4,0,.2,1);overflow-y:auto}
+    .drawer.open{right:0}
+    .drawer-header{padding:20px 22px 16px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;flex-shrink:0}
+    .drawer-title{font-size:16px;font-weight:600;color:var(--text-main)}
+    .drawer-sub{font-size:12px;color:var(--text-muted);margin-top:3px}
+    .drawer-close{width:30px;height:30px;border-radius:7px;border:1px solid var(--border);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:16px;flex-shrink:0;line-height:1}
+    .drawer-close:hover{background:var(--body-bg)}
+    .drawer-body{padding:20px 22px;flex:1}
+    .dsec{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:10px;margin-top:20px}
+    .dsec:first-child{margin-top:0}
+    .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .detail-item{background:var(--body-bg);border-radius:8px;padding:10px 12px}
+    .detail-label{font-size:11px;color:var(--text-muted);margin-bottom:3px}
+    .detail-val{font-size:13px;font-weight:500;color:var(--text-main)}
+    .detail-val.mv{font-family:'DM Mono',monospace;font-size:12px}
+    .drawer-actions{padding:16px 22px;border-top:1px solid var(--border);display:flex;gap:8px;flex-shrink:0}
+    .btn-sm-p{flex:1;background:var(--brand);color:white;border:none;border-radius:var(--radius);padding:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+    .btn-sm-p:hover{background:var(--brand-dark)}
+    .btn-sm-s{flex:1;background:white;color:var(--text-main);border:1px solid var(--border);border-radius:var(--radius);padding:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+    .btn-sm-s:hover{background:var(--body-bg)}
+    .btn-sm-d{background:var(--danger-bg);color:var(--danger);border:1px solid #f0c5bf;border-radius:var(--radius);padding:8px 14px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+    /* animal roster in drawer */
+    .roster-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+    .roster-row:last-child{border-bottom:none}
+    .badge-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500}
+    .b-male{background:#e8f0fb;color:#1a5fa0}
+    .b-female{background:#fbeaf0;color:#8a2d55}
+    .b-stock{background:var(--brand-light);color:#085041}
+    .b-mating{background:var(--blue-bg);color:#1a5fa0}
+
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    .fi{animation:fadeInUp .3s ease both}
+    .d1{animation-delay:.05s}.d2{animation-delay:.1s}.d3{animation-delay:.15s}
+
+    @media(max-width:991px){
+      .sidebar{width:60px}
+      .brand-name,.brand-tag,.sidebar-section,.nav-link span,.nav-badge,.user-name,.user-role{display:none}
+      .main-wrapper{margin-left:60px}
+      .nav-link{justify-content:center;padding:12px}
+      .drawer{width:100%;right:-100%}
+      .stat-strip{grid-template-columns:1fr 1fr}
+    }
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <a href="index.html" class="sidebar-brand">
+    <div class="brand-logo"><svg viewBox="0 0 20 20"><circle cx="10" cy="7" r="4"/><path d="M3 18c0-3.9 3.1-7 7-7s7 3.1 7 7" stroke="white" stroke-width="1.5" fill="none"/><path d="M14 4.5c.9-.6 1.9-.5 2.3 0" stroke="white" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M6 4.5c-.9-.6-1.9-.5-2.3 0" stroke="white" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg></div>
+    <div><div class="brand-name">ColonyOS</div><div class="brand-tag">Mouse Colony Mgmt</div></div>
+  </a>
+  <div class="sidebar-section">Core</div>
+  <a href="index.html" class="nav-link"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="3" width="6" height="6" rx="1.2"/><rect x="11" y="3" width="6" height="6" rx="1.2"/><rect x="3" y="11" width="6" height="6" rx="1.2"/><rect x="11" y="11" width="6" height="6" rx="1.2"/></svg><span>Dashboard</span><span class="nav-badge">3</span></a>
+  <a href="animals.html" class="nav-link"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="6" r="3.5"/><path d="M3 18c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg><span>Animals</span></a>
+  <a href="matings.html" class="nav-link"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6.5" cy="7" r="3"/><circle cx="13.5" cy="7" r="3"/><path d="M1.5 17c0-2.8 2.2-5 5-5"/><path d="M18.5 17c0-2.8-2.2-5-5-5"/><line x1="10" y1="12" x2="10" y2="17"/><line x1="8" y1="15" x2="12" y2="15"/></svg><span>Matings</span></a>
+  <a href="litters.html" class="nav-link"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="5" cy="11" r="2.5"/><circle cx="10" cy="8" r="2.5"/><circle cx="15" cy="11" r="2.5"/><circle cx="7.5" cy="15.5" r="2"/><circle cx="12.5" cy="15.5" r="2"/></svg><span>Litters</span></a>
+  <a href="cages.html" class="nav-link active"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="3" width="14" height="14" rx="1.5"/><line x1="8" y1="3" x2="8" y2="17"/><line x1="12" y1="3" x2="12" y2="17"/><line x1="3" y1="9" x2="17" y2="9"/><line x1="3" y1="13" x2="17" y2="13"/></svg><span>Cages</span></a>
+  <div class="sidebar-section">Analysis</div>
+  <a href="reports.html" class="nav-link"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><polyline points="3,15 7,9 10,12 13,6 17,9"/><line x1="3" y1="17" x2="17" y2="17"/></svg><span>Reports</span></a>
+  <div class="sidebar-footer">
+    <div class="d-flex align-items-center gap-2">
+      <div class="user-avatar">JB</div>
+      <div><div class="user-name">J. Bro</div><div class="user-role">Lab Admin</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main-wrapper">
+  <header class="topbar">
+    <div>
+      <h1 class="page-title">Cages</h1>
+      <p class="page-sub" id="page-sub">18 active cages · 2 rooms · 58 animals housed</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <button class="btn-outline-brand" onclick="toggleLayout()">
+        <svg id="layout-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="3" y1="5" x2="17" y2="5"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="15" x2="17" y2="15"/></svg>
+        <span id="layout-label">Table view</span>
+      </button>
+      <button class="btn-brand" onclick="openDrawer(null)">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="10" y1="4" x2="10" y2="16"/><line x1="4" y1="10" x2="16" y2="10"/></svg>
+        New Cage
+      </button>
+    </div>
+  </header>
+
+  <main class="page-content">
+
+    <!-- Stat strip -->
+    <div class="stat-strip fi d1">
+      <div class="stat-mini">
+        <div class="stat-mini-label">Active Cages</div>
+        <div class="stat-mini-val">18</div>
+        <div class="stat-mini-sub sub-gray">2 rooms</div>
+      </div>
+      <div class="stat-mini">
+        <div class="stat-mini-label">At Capacity</div>
+        <div class="stat-mini-val" style="color:var(--danger)">4</div>
+        <div class="stat-mini-sub sub-red">≥5 animals</div>
+      </div>
+      <div class="stat-mini">
+        <div class="stat-mini-label">Avg Occupancy</div>
+        <div class="stat-mini-val">3.2</div>
+        <div class="stat-mini-sub sub-green">animals/cage</div>
+      </div>
+      <div class="stat-mini">
+        <div class="stat-mini-label">Empty / Inactive</div>
+        <div class="stat-mini-val" style="color:var(--text-muted)">2</div>
+        <div class="stat-mini-sub sub-gray">Available</div>
+      </div>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="filter-bar fi d2">
+      <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="var(--text-muted)" stroke-width="1.8" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="5.5"/><line x1="13" y1="13" x2="17" y2="17"/></svg>
+      <input type="text" id="search" placeholder="Search cage ID, strain…" oninput="applyFilters()">
+      <div class="filter-divider"></div>
+      <select id="f-room" onchange="applyFilters()">
+        <option value="">All rooms</option>
+        <option value="Room 1">Room 1</option>
+        <option value="Room 2">Room 2</option>
+      </select>
+      <select id="f-type" onchange="applyFilters()">
+        <option value="">All types</option>
+        <option value="stock">Stock</option>
+        <option value="mating">Mating</option>
+        <option value="nursing">Nursing</option>
+      </select>
+      <select id="f-strain" onchange="applyFilters()">
+        <option value="">All strains</option>
+        <option value="tdTomato">tdTomato VatCre</option>
+        <option value="NSG">NSG</option>
+      </select>
+      <div class="filter-count" id="filter-count">18 cages</div>
+    </div>
+
+    <!-- Room tabs -->
+    <div class="room-tabs fi d2">
+      <button class="room-tab active" onclick="setRoom('all',this)">All rooms <span class="room-tab-count" id="rc-all">18</span></button>
+      <button class="room-tab" onclick="setRoom('Room 1',this)">Room 1 <span class="room-tab-count" id="rc-r1">7</span></button>
+      <button class="room-tab" onclick="setRoom('Room 2',this)">Room 2 <span class="room-tab-count" id="rc-r2">11</span></button>
+    </div>
+
+    <!-- Grid view -->
+    <div id="grid-view" class="fi d3"></div>
+
+    <!-- Table view (hidden) -->
+    <div id="table-view" style="display:none" class="fi d3">
+      <div style="background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);overflow:hidden">
+        <table style="width:100%;border-collapse:collapse;font-size:13px">
+          <thead><tr>
+            <th style="background:var(--body-bg);color:var(--text-muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;padding:10px 14px;border-bottom:1px solid var(--border)">Cage ID</th>
+            <th style="background:var(--body-bg);color:var(--text-muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;padding:10px 14px;border-bottom:1px solid var(--border)">Room</th>
+            <th style="background:var(--body-bg);color:var(--text-muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;padding:10px 14px;border-bottom:1px solid var(--border)">Strain</th>
+            <th style="background:var(--body-bg);color:var(--text-muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;padding:10px 14px;border-bottom:1px solid var(--border)">Type</th>
+            <th style="background:var(--body-bg);color:var(--text-muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;padding:10px 14px;border-bottom:1px solid var(--border)">Animals</th>
+            <th style="background:var(--body-bg);color:var(--text-muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;padding:10px 14px;border-bottom:1px solid var(--border)">Occupancy</th>
+            <th style="background:var(--body-bg);color:var(--text-muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;padding:10px 14px;border-bottom:1px solid var(--border)">Status</th>
+          </tr></thead>
+          <tbody id="table-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Drawer -->
+<div class="drawer-overlay" id="overlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <div><div class="drawer-title" id="d-title"></div><div class="drawer-sub" id="d-sub"></div></div>
+    <button class="drawer-close" onclick="closeDrawer()">✕</button>
+  </div>
+  <div class="drawer-body" id="d-body"></div>
+  <div class="drawer-actions">
+    <button class="btn-sm-p">Edit Cage</button>
+    <button class="btn-sm-s">Move Animals</button>
+    <button class="btn-sm-d">Deactivate</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const CAGES = [
+  {id:'Tom1', room:'Room 1', strain:'tdTomato VatCre', type:'stock',   cap:5, animals:[{tag:'T1',sex:'M',state:'Stock'},{tag:'T2',sex:'M',state:'Stock'},{tag:'T3',sex:'M',state:'Stock'},{tag:'T4',sex:'M',state:'Stock'}], active:true,  notes:''},
+  {id:'Tom2', room:'Room 1', strain:'tdTomato VatCre', type:'mating',  cap:5, animals:[{tag:'T5',sex:'M',state:'Mating'},{tag:'T12',sex:'F',state:'Mating'}], active:true, notes:'Mating #1 — T5 × T12'},
+  {id:'Tom3', room:'Room 1', strain:'tdTomato VatCre', type:'stock',   cap:5, animals:[{tag:'T6',sex:'F',state:'Stock'},{tag:'T7',sex:'F',state:'Stock'},{tag:'T9',sex:'F',state:'Stock'},{tag:'T10',sex:'F',state:'Stock'},{tag:'T11',sex:'F',state:'Stock'}], active:true, notes:''},
+  {id:'Tom4', room:'Room 1', strain:'tdTomato VatCre', type:'stock',   cap:5, animals:[{tag:'T13',sex:'M',state:'Stock'},{tag:'T14',sex:'M',state:'Stock'},{tag:'T15',sex:'M',state:'Stock'},{tag:'T16',sex:'M',state:'Stock'}], active:true, notes:''},
+  {id:'Tom5', room:'Room 1', strain:'tdTomato VatCre', type:'stock',   cap:5, animals:[{tag:'T17',sex:'M',state:'Stock'},{tag:'T18',sex:'M',state:'Stock'},{tag:'T19',sex:'M',state:'Stock'}], active:true, notes:''},
+  {id:'Tom7', room:'Room 1', strain:'tdTomato VatCre', type:'stock',   cap:5, animals:[{tag:'T24',sex:'F',state:'Stock'},{tag:'T25',sex:'F',state:'Stock'}], active:true, notes:''},
+  {id:'Tom8', room:'Room 1', strain:'tdTomato VatCre', type:'stock',   cap:5, animals:[{tag:'T30',sex:'M',state:'Stock'},{tag:'T31',sex:'F',state:'Stock'}], active:true, notes:'Previously Mating #3 — disbanded Aug 25'},
+  {id:'Tom9', room:'Room 2', strain:'tdTomato VatCre', type:'nursing', cap:8, animals:[{tag:'T22',sex:'M',state:'Mating'},{tag:'T23',sex:'F',state:'Mating'},{tag:'pup',sex:'?',state:'Pup'},{tag:'pup',sex:'?',state:'Pup'},{tag:'pup',sex:'?',state:'Pup'},{tag:'pup',sex:'?',state:'Pup'},{tag:'pup',sex:'?',state:'Pup'}], active:true, notes:'Mating #2 nursing — 5 unweaned pups. Wean OVERDUE.'},
+  {id:'Tom10',room:'Room 2', strain:'tdTomato VatCre', type:'stock',   cap:5, animals:[{tag:'T43',sex:'F',state:'Stock'},{tag:'T44',sex:'F',state:'Stock'},{tag:'T45',sex:'F',state:'Stock'},{tag:'T46',sex:'F',state:'Stock'}], active:true, notes:'F pups from L001'},
+  {id:'Tom12',room:'Room 2', strain:'tdTomato VatCre', type:'stock',   cap:5, animals:[{tag:'T39',sex:'M',state:'Stock'},{tag:'T40',sex:'M',state:'Stock'},{tag:'T41',sex:'M',state:'Stock'},{tag:'T42',sex:'M',state:'Stock'}], active:true, notes:'M pups from L001 — genotype pending'},
+  {id:'BL1',  room:'Room 2', strain:'NSG',             type:'mating',  cap:5, animals:[{tag:'C25',sex:'M',state:'Mating'},{tag:'C24',sex:'F',state:'Mating'}], active:true, notes:'Mating #4 — C25 × C24'},
+  {id:'BL2',  room:'Room 2', strain:'NSG',             type:'mating',  cap:5, animals:[{tag:'C26',sex:'M',state:'Mating'},{tag:'C28',sex:'F',state:'Mating'}], active:true, notes:'Mating #5 — C26 × C28'},
+  {id:'BL3',  room:'Room 2', strain:'NSG',             type:'stock',   cap:5, animals:[{tag:'C27',sex:'F',state:'Stock'},{tag:'C30',sex:'M',state:'Stock'}], active:true, notes:''},
+  {id:'BL5',  room:'Room 2', strain:'NSG',             type:'stock',   cap:5, animals:[{tag:'C45',sex:'M',state:'Stock'},{tag:'C46',sex:'M',state:'Stock'},{tag:'C47',sex:'M',state:'Stock'},{tag:'C48',sex:'M',state:'Stock'},{tag:'C49',sex:'M',state:'Stock'}], active:true, notes:''},
+  {id:'BL6',  room:'Room 2', strain:'NSG',             type:'stock',   cap:5, animals:[{tag:'C50',sex:'F',state:'Stock'},{tag:'C51',sex:'F',state:'Stock'},{tag:'C52',sex:'F',state:'Stock'},{tag:'C53',sex:'F',state:'Stock'},{tag:'C54',sex:'F',state:'Stock'}], active:true, notes:''},
+  {id:'BL9',  room:'Room 2', strain:'NSG',             type:'stock',   cap:5, animals:[{tag:'C37',sex:'F',state:'Stock'},{tag:'C38',sex:'F',state:'Stock'},{tag:'C39',sex:'F',state:'Stock'},{tag:'C40',sex:'M',state:'Stock'}], active:true, notes:''},
+  {id:'BL10', room:'Room 2', strain:'NSG',             type:'stock',   cap:5, animals:[{tag:'C41',sex:'M',state:'Stock'},{tag:'C42',sex:'M',state:'Stock'},{tag:'C43',sex:'F',state:'Stock'},{tag:'C44',sex:'F',state:'Stock'}], active:true, notes:''},
+  {id:'Tom6', room:'Room 1', strain:'—',               type:'stock',   cap:5, animals:[], active:false, notes:'Empty — available for use'},
+];
+
+let filtered = [...CAGES];
+let roomFilter = 'all';
+let gridMode = true;
+
+function occClass(c) {
+  const n = c.animals.length, cap = c.cap;
+  if (!c.active || n === 0) return 'occ-empty';
+  const r = n / cap;
+  if (r >= 1) return 'occ-full';
+  if (r >= 0.6) return 'occ-mid';
+  return 'occ-low';
+}
+
+function fillClass(c) {
+  const r = c.animals.length / c.cap;
+  if (r >= 1) return 'fill-red';
+  if (r >= 0.6) return 'fill-amber';
+  return 'fill-green';
+}
+
+function typeBadge(t) {
+  const map = {mating:'mating',nursing:'nursing',stock:'stock'};
+  const labels = {mating:'Mating',nursing:'Nursing',stock:'Stock'};
+  return `<span class="cc-type-badge ${map[t]||''}">${labels[t]||t}</span>`;
+}
+
+function tg(t) { return `<span style="font-family:'DM Mono',monospace;font-size:11.5px;background:var(--body-bg);border:1px solid var(--border);color:var(--text-main);padding:2px 7px;border-radius:5px;display:inline-block">${t}</span>`; }
+
+function renderGrid() {
+  const el = document.getElementById('grid-view');
+  if (!filtered.length) {
+    el.innerHTML = `<div style="text-align:center;padding:60px;color:var(--text-muted)">No cages match your filters</div>`;
+    return;
+  }
+
+  // Group by room
+  const rooms = [...new Set(filtered.map(c => c.room))].sort();
+  let html = '';
+
+  for (const room of rooms) {
+    const roomCages = filtered.filter(c => c.room === room);
+    if (!roomCages.length) continue;
+    html += `
+      <div class="room-header">
+        <div class="room-header-title">${room}</div>
+        <div class="room-header-line"></div>
+        <div class="room-header-count">${roomCages.length} cage${roomCages.length!==1?'s':''}</div>
+      </div>
+      <div class="cage-grid" style="margin-bottom:28px">
+        ${roomCages.map((c, i) => renderCageCard(c, i)).join('')}
+      </div>`;
+  }
+  el.innerHTML = html;
+}
+
+function renderCageCard(c, i) {
+  const n = c.animals.length, pct = Math.round(n / c.cap * 100);
+  const dots = c.animals.slice(0, 5).map(a => {
+    const cls = a.sex === 'M' ? 'ad-male' : a.sex === 'F' ? 'ad-female' : 'ad-unknown';
+    const label = a.sex === 'M' ? '♂' : a.sex === 'F' ? '♀' : '?';
+    return `<div class="animal-dot ${cls}" title="${a.tag}">${label}</div>`;
+  }).join('');
+  const extra = n > 5 ? `<div class="animal-dot ad-more">+${n-5}</div>` : '';
+
+  return `
+  <div class="cage-card ${occClass(c)} ${c.active?'':'inactive'}" onclick="openDrawer('${c.id}')" style="animation:fadeInUp .25s ease ${i*.05}s both">
+    <div class="cc-head">
+      <div>
+        <div class="cc-id">${c.id}</div>
+        <div class="cc-room">${c.room}</div>
+      </div>
+      ${typeBadge(c.type)}
+    </div>
+    <div class="cc-strain">${c.strain}</div>
+    <div class="cc-occ">
+      <div class="occ-row">
+        <span class="occ-label">${n} / ${c.cap} animals</span>
+        <span class="occ-num">${pct}%</span>
+      </div>
+      <div class="occ-bar"><div class="occ-fill ${fillClass(c)}" style="width:${pct}%"></div></div>
+    </div>
+    <div class="cc-footer">
+      <div class="cc-animals">${n ? dots + extra : '<span style="font-size:11px;color:var(--text-muted)">Empty</span>'}</div>
+      <span style="font-size:11px;color:var(--text-muted)">${c.active?'Active':'Inactive'}</span>
+    </div>
+  </div>`;
+}
+
+function renderTable() {
+  document.getElementById('table-tbody').innerHTML = filtered.map(c => {
+    const n = c.animals.length, pct = Math.round(n / c.cap * 100);
+    const fillC = n/c.cap >= 1 ? 'var(--danger)' : n/c.cap >= 0.6 ? '#e8a020' : 'var(--brand)';
+    return `<tr onclick="openDrawer('${c.id}')" style="cursor:pointer">
+      <td style="padding:11px 14px;border-bottom:1px solid var(--border)">${tg(c.id)}</td>
+      <td style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12px;color:var(--text-muted)">${c.room}</td>
+      <td style="padding:11px 14px;border-bottom:1px solid var(--border);font-size:12px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.strain}</td>
+      <td style="padding:11px 14px;border-bottom:1px solid var(--border)">${typeBadge(c.type)}</td>
+      <td style="padding:11px 14px;border-bottom:1px solid var(--border);font-family:'DM Mono',monospace;font-size:13px;font-weight:600">${n} <span style="color:var(--text-muted);font-weight:400">/ ${c.cap}</span></td>
+      <td style="padding:11px 14px;border-bottom:1px solid var(--border);min-width:140px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${fillC};border-radius:3px"></div></div>
+          <span style="font-size:11px;font-family:'DM Mono',monospace;color:var(--text-muted);white-space:nowrap">${pct}%</span>
+        </div>
+      </td>
+      <td style="padding:11px 14px;border-bottom:1px solid var(--border)"><span style="font-size:11px;font-weight:500;padding:3px 8px;border-radius:12px;background:${c.active?'var(--brand-light)':'#f5f5f4'};color:${c.active?'#085041':'#5a5a58'}">${c.active?'Active':'Inactive'}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function render() {
+  gridMode ? renderGrid() : renderTable();
+  document.getElementById('filter-count').textContent = `${filtered.length} cage${filtered.length!==1?'s':''}`;
+  // update tab counts
+  ['all','Room 1','Room 2'].forEach(r => {
+    const id = r === 'all' ? 'rc-all' : r === 'Room 1' ? 'rc-r1' : 'rc-r2';
+    const count = r === 'all' ? CAGES.length : CAGES.filter(c=>c.room===r).length;
+    document.getElementById(id).textContent = count;
+  });
+}
+
+function applyFilters() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const room = document.getElementById('f-room').value;
+  const type = document.getElementById('f-type').value;
+  const strain = document.getElementById('f-strain').value;
+  const effectiveRoom = room || (roomFilter !== 'all' ? roomFilter : '');
+  filtered = CAGES.filter(c =>
+    (!q || c.id.toLowerCase().includes(q) || c.strain.toLowerCase().includes(q) || c.animals.some(a=>a.tag.toLowerCase().includes(q))) &&
+    (!effectiveRoom || c.room === effectiveRoom) &&
+    (!type || c.type === type) &&
+    (!strain || c.strain.includes(strain))
+  );
+  render();
+}
+
+function setRoom(room, btn) {
+  roomFilter = room;
+  document.querySelectorAll('.room-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('f-room').value = room === 'all' ? '' : room;
+  applyFilters();
+}
+
+function toggleLayout() {
+  gridMode = !gridMode;
+  document.getElementById('grid-view').style.display = gridMode ? 'block' : 'none';
+  document.getElementById('table-view').style.display = gridMode ? 'none' : 'block';
+  document.getElementById('layout-label').textContent = gridMode ? 'Table view' : 'Grid view';
+  render();
+}
+
+function openDrawer(cageId) {
+  const ov = document.getElementById('overlay'), dr = document.getElementById('drawer');
+  if (cageId === null) {
+    document.getElementById('d-title').textContent = 'New Cage';
+    document.getElementById('d-sub').textContent = 'Register a new cage location';
+    document.getElementById('d-body').innerHTML = `<p style="color:var(--text-muted);font-size:13px;margin-top:8px">Cage form coming soon.</p>`;
+    ov.classList.add('open'); dr.classList.add('open');
+    return;
+  }
+  const c = CAGES.find(x => x.id === cageId);
+  if (!c) return;
+  document.getElementById('d-title').innerHTML = `Cage ${tg(c.id)}`;
+  document.getElementById('d-sub').textContent = `${c.room} · ${c.strain} · ${c.animals.length} of ${c.cap} animals`;
+
+  const rosterHtml = c.animals.length ? c.animals.map(a => `
+    <div class="roster-row">
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;background:${a.sex==='M'?'#dbeafe':a.sex==='F'?'#fce7f3':'var(--border)'};color:${a.sex==='M'?'#1a5fa0':a.sex==='F'?'#86196b':'var(--text-muted)'}">
+          ${a.sex==='M'?'♂':a.sex==='F'?'♀':'?'}
+        </div>
+        <span style="font-family:'DM Mono',monospace;font-size:12px;font-weight:500;color:${a.tag==='pup'?'var(--text-muted)':'var(--text-main)'}">${a.tag==='pup'?'untagged pup':a.tag}</span>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <span class="badge-pill ${a.sex==='M'?'b-male':'b-female'}" style="${a.sex!=='M'&&a.sex!=='F'?'background:var(--border);color:var(--text-muted)':''}">${a.sex==='M'?'♂ Male':a.sex==='F'?'♀ Female':'Unknown'}</span>
+        <span class="badge-pill ${a.state==='Mating'?'b-mating':'b-stock'}">${a.state}</span>
+      </div>
+    </div>`).join('') :
+    `<div style="background:var(--body-bg);border-radius:8px;padding:12px 14px;font-size:13px;color:var(--text-muted);border:1px solid var(--border)">No animals currently in this cage.</div>`;
+
+  document.getElementById('d-body').innerHTML = `
+    <div class="dsec">Cage Details</div>
+    <div class="detail-grid">
+      <div class="detail-item"><div class="detail-label">Cage ID</div><div class="detail-val mv">${c.id}</div></div>
+      <div class="detail-item"><div class="detail-label">Room</div><div class="detail-val">${c.room}</div></div>
+      <div class="detail-item"><div class="detail-label">Type</div><div class="detail-val">${c.type.charAt(0).toUpperCase()+c.type.slice(1)}</div></div>
+      <div class="detail-item"><div class="detail-label">Status</div><div class="detail-val">${c.active?'Active':'Inactive'}</div></div>
+      <div class="detail-item"><div class="detail-label">Capacity</div><div class="detail-val mv">${c.cap} animals</div></div>
+      <div class="detail-item"><div class="detail-label">Current count</div><div class="detail-val mv" style="${c.animals.length>=c.cap?'color:var(--danger)':''}">${c.animals.length} / ${c.cap}</div></div>
+    </div>
+
+    <div class="dsec">Strain</div>
+    <div class="detail-item" style="margin-bottom:10px"><div class="detail-label">Mouse line / Strain</div><div class="detail-val">${c.strain}</div></div>
+
+    <div style="margin-bottom:6px">
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-bottom:5px">
+        <span>Occupancy</span><span style="font-family:'DM Mono',monospace;font-weight:600">${Math.round(c.animals.length/c.cap*100)}%</span>
+      </div>
+      <div style="height:8px;background:var(--border);border-radius:4px;overflow:hidden">
+        <div style="height:100%;width:${Math.round(c.animals.length/c.cap*100)}%;background:${c.animals.length/c.cap>=1?'var(--danger)':c.animals.length/c.cap>=0.6?'#e8a020':'var(--brand)'};border-radius:4px"></div>
+      </div>
+    </div>
+
+    <div class="dsec">Animals (${c.animals.length})</div>
+    <div style="background:var(--body-bg);border-radius:8px;padding:2px 12px;border:1px solid var(--border)">
+      ${rosterHtml}
+    </div>
+
+    ${c.notes ? `<div class="dsec">Notes</div><div style="background:var(--body-bg);border-radius:8px;padding:10px 12px;font-size:13px;border:1px solid var(--border)">${c.notes}</div>` : ''}
+  `;
+  ov.classList.add('open'); dr.classList.add('open');
+}
+
+function closeDrawer() {
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('drawer').classList.remove('open');
+}
+
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeDrawer(); });
+render();
+</script>
+</body>
+</html>
